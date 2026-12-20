@@ -23,12 +23,15 @@ import csv
 import glob
 import json
 import os
+import sys
 import re
 import tempfile
 import time
 
 import cv2
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # sibling modules, also with PYTHONSAFEPATH
 
 from pdf_inference import load_pages, recognize_page
 from recognizer import WordRecognizer

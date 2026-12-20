@@ -15,11 +15,14 @@ the word boxes drawn on it.
 import argparse
 import json
 import os
+import sys
 import time
 import typing
 
 import cv2
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # sibling modules, also with PYTHONSAFEPATH
 
 from recognizer import WordRecognizer
 from segmentation import SegmenterConfig, segment
