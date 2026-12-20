@@ -40,6 +40,7 @@ class SegmenterConfig:
     gap_min: float = 0.2             # bounds of the adaptive threshold, in text heights
     gap_max: float = 0.8
     margin: float = 0.12             # crop margin, in text heights
+    deskew: bool = True              # rotate the page so that text lines are horizontal (up to +-5 degrees)
     mark_size: float = 0.45          # components smaller than this (both sides) are marks, in text heights
     small_word: float = 0.8          # words smaller than this (both sides) are treated as punctuation
     mark_reach: float = 0.8          # how far a mark may be from the word it is attached to
@@ -126,6 +127,28 @@ def _line_bands(ink: np.ndarray, th: float, cfg: SegmenterConfig) -> typing.List
     return bands
 
 
+def estimate_skew(ink: np.ndarray, max_angle: float = 5.0, step: float = 0.25) -> float:
+    """Angle in degrees that makes text lines horizontal: the rotation that maximises the
+    variance of the horizontal projection profile (sharp peaks at lines, empty gaps between)."""
+    scale = 800 / max(ink.shape)
+    small = cv2.resize(ink, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA) if scale < 1 else ink
+    h, w = small.shape
+    best, best_a = -1.0, 0.0
+    for a in np.arange(-max_angle, max_angle + 1e-9, step):
+        m = cv2.getRotationMatrix2D((w / 2, h / 2), a, 1.0)
+        r = cv2.warpAffine(small, m, (w, h), flags=cv2.INTER_NEAREST, borderValue=0)
+        v = float(np.var(r.sum(1, dtype=np.float64)))
+        if v > best:
+            best, best_a = v, float(a)
+    return best_a
+
+
+def rotate(gray: np.ndarray, angle: float) -> np.ndarray:
+    h, w = gray.shape
+    m = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1.0)
+    return cv2.warpAffine(gray, m, (w, h), flags=cv2.INTER_LINEAR, borderValue=255)
+
+
 def _line_gap_threshold(comps, stats, th: float, cfg: "SegmenterConfig") -> float:
     """Word gap threshold for one line. With adaptive gaps, the horizontal gaps between the
     line's components are split into within-word and between-word gaps by Otsu's criterion,
@@ -151,7 +174,14 @@ def _line_gap_threshold(comps, stats, th: float, cfg: "SegmenterConfig") -> floa
 
 
 def segment(gray: np.ndarray, cfg: SegmenterConfig = SegmenterConfig()) -> typing.List[Word]:
+    """Words of a page. With cfg.deskew the page is first rotated so that lines are
+    horizontal; boxes then refer to the rotated page (see Word.box)."""
     ink = binarize(gray)
+    if cfg.deskew:
+        angle = estimate_skew(ink)
+        if abs(angle) > 1e-6:
+            gray = rotate(gray, angle)
+            ink = binarize(gray)
     y_off = 0
     if cfg.rule_band:
         y0, y1 = rule_band_bounds(ink)

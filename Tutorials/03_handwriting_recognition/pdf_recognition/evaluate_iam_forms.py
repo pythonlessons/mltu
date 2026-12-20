@@ -101,6 +101,41 @@ def match(pred, gold, thr=0.5) -> int:
     return n
 
 
+def degrade(img: np.ndarray, kind: str, value: float, seed: int) -> np.ndarray:
+    """Simulated scanning conditions, applied to the 300-dpi form scan before it becomes a PDF.
+      rotate      page rotated by +-value degrees (sign chosen per form)
+      noise       Gaussian noise with standard deviation `value` grey levels
+      background  uneven illumination: brightness falls linearly to `value` (0-1) across the page
+      blur        Gaussian blur with sigma `value` pixels
+    Resolution and JPEG compression are set with --pdf-dpi and --jpeg-quality instead."""
+    rng = np.random.default_rng(seed)
+    out = img.astype(np.float32)
+    if kind == "rotate":
+        h, w = img.shape
+        a = value * (1 if rng.random() < 0.5 else -1)
+        m = cv2.getRotationMatrix2D((w / 2, h / 2), a, 1.0)
+        out = cv2.warpAffine(out, m, (w, h), flags=cv2.INTER_LINEAR, borderValue=255)
+    elif kind == "noise":
+        out = out + rng.normal(0, value, out.shape)
+    elif kind == "background":
+        h, w = img.shape
+        yy, xx = np.mgrid[0:h, 0:w]
+        out = out * (1 - (1 - value) * (xx / w + yy / h) / 2)
+    elif kind == "blur":
+        out = cv2.GaussianBlur(out, (0, 0), value)
+    elif kind != "none":
+        raise ValueError(f"unknown degradation {kind}")
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def make_pdf(img: np.ndarray, path: str, dpi: int, quality: int) -> None:
+    """One-page PDF holding the image as a JPEG at `dpi` (downsampled from 300 dpi)."""
+    from PIL import Image
+    if dpi != 300:
+        img = cv2.resize(img, None, fx=dpi / 300, fy=dpi / 300, interpolation=cv2.INTER_AREA)
+    Image.fromarray(img).save(path, resolution=dpi, quality=quality)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--forms", required=True, help="folder holding the IAM form images (any depth)")
@@ -110,10 +145,14 @@ def main():
     p.add_argument("--subset", default="test", choices=["train", "val", "test"])
     p.add_argument("--limit", type=int, default=0, help="use only the first N forms (0 = all)")
     p.add_argument("--gap-factor", type=float, default=SegmenterConfig.gap_factor)
+    p.add_argument("--no-deskew", dest="deskew", action="store_false", help="do not straighten rotated pages")
     p.add_argument("--adaptive-gaps", action="store_true", help="choose the word gap per line (Otsu)")
     p.add_argument("--gap-min", type=float, default=SegmenterConfig.gap_min)
     p.add_argument("--gap-max", type=float, default=SegmenterConfig.gap_max)
     p.add_argument("--out", default="eval_forms")
+    p.add_argument("--pdf-dpi", type=int, default=300, help="resolution of the image stored in the PDF")
+    p.add_argument("--jpeg-quality", type=int, default=95, help="JPEG quality of the image stored in the PDF")
+    p.add_argument("--degrade", default="none", help="KIND=VALUE: rotate=2, noise=15, background=0.6, blur=1.5")
     a = p.parse_args()
 
     lines, words = read_iam(a.ascii)
@@ -125,19 +164,21 @@ def main():
         forms = forms[:a.limit]
     print(f"{a.subset}: {len(forms)} forms with images ({len(missing)} listed forms have no image)")
 
+    kind, _, v = a.degrade.partition("=")
+    value = float(v) if v else 0.0
+    geometry_kept = kind != "rotate" and not a.deskew      # box metrics need unchanged page geometry
     rec = WordRecognizer(a.model)
     cfg = SegmenterConfig(rule_band=True, gap_factor=a.gap_factor, adaptive_gaps=a.adaptive_gaps,
-                          gap_min=a.gap_min, gap_max=a.gap_max)
+                          gap_min=a.gap_min, gap_max=a.gap_max, deskew=a.deskew)
     os.makedirs(a.out, exist_ok=True)
     tot = dict(ce=0, cn=0, we=0, wn=0, oce=0, ocn=0, owe=0, own=0, tp=0, np=0, ng=0)
     rows, t0 = [], time.time()
     with tempfile.TemporaryDirectory() as tmp:
         for k, form in enumerate(forms):
-            from PIL import Image
             pdf = os.path.join(tmp, form + ".pdf")
-            Image.open(paths[form]).convert("L").save(pdf, resolution=300)
-            gray = next(load_pages(pdf, 300))
             scan = cv2.imread(paths[form], cv2.IMREAD_GRAYSCALE)
+            make_pdf(degrade(scan, kind, value, seed=k), pdf, a.pdf_dpi, a.jpeg_quality)
+            gray = next(load_pages(pdf, 300))
             sy, sx = scan.shape[0] / gray.shape[0], scan.shape[1] / gray.shape[1]   # PDF render -> scan pixels
 
             page = recognize_page(gray, rec, cfg)
@@ -148,7 +189,7 @@ def main():
             gold = [w for wid, w in words.items() if wid.startswith(form + "-") and w["box"][2] > w["box"][0] >= 0]
             pred = [(int(d["box"][0] * sx), int(d["box"][1] * sy), int(d["box"][2] * sx), int(d["box"][3] * sy))
                     for line in page["lines"] for d in line]
-            tp = match(pred, [w["box"] for w in gold])
+            tp = match(pred, [w["box"] for w in gold]) if geometry_kept else 0
 
             ok = [w for w in gold if w["seg"] == "ok" and w["text"]]          # oracle: IAM's own word boxes
             crops = [scan[y0:y1, x0:x1] for (x0, y0, x1, y1) in (w["box"] for w in ok)]
@@ -173,7 +214,9 @@ def main():
         gap_min=a.gap_min, gap_max=a.gap_max,
         page_cer=100 * tot["ce"] / tot["cn"], page_wer=100 * tot["we"] / tot["wn"],
         oracle_cer=100 * tot["oce"] / tot["ocn"], oracle_wer=100 * tot["owe"] / tot["own"],
-        box_precision=100 * tot["tp"] / max(1, tot["np"]), box_recall=100 * tot["tp"] / max(1, tot["ng"]),
+        box_precision=100 * tot["tp"] / max(1, tot["np"]) if geometry_kept else None,
+        box_recall=100 * tot["tp"] / max(1, tot["ng"]) if geometry_kept else None,
+        degrade=a.degrade, pdf_dpi=a.pdf_dpi, jpeg_quality=a.jpeg_quality, deskew=a.deskew,
         reference_chars=tot["cn"], reference_words=tot["wn"], seconds=round(time.time() - t0, 1))
     with open(os.path.join(a.out, "pages.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
