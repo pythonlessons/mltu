@@ -153,6 +153,9 @@ def main():
     p.add_argument("--pdf-dpi", type=int, default=300, help="resolution of the image stored in the PDF")
     p.add_argument("--jpeg-quality", type=int, default=95, help="JPEG quality of the image stored in the PDF")
     p.add_argument("--degrade", default="none", help="KIND=VALUE: rotate=2, noise=15, background=0.6, blur=1.5")
+    p.add_argument("--scanned", help="real scans instead of simulated PDFs: a folder of <form id>.pdf files, "
+                                     "or one multi-page PDF together with --order")
+    p.add_argument("--order", help="text file with one form id per page of the --scanned PDF")
     a = p.parse_args()
 
     lines, words = read_iam(a.ascii)
@@ -160,13 +163,24 @@ def main():
     paths = {os.path.splitext(os.path.basename(f))[0]: f for f in glob.glob(os.path.join(a.forms, "**", "*.png"), recursive=True)}
     missing = [f for f in forms if f not in paths]
     forms = [f for f in forms if f in paths]
+    scanned = {}
+    if a.scanned:                                  # form id -> (pdf path, page index)
+        if os.path.isdir(a.scanned):
+            for f in glob.glob(os.path.join(a.scanned, "*.pdf")):
+                scanned[os.path.splitext(os.path.basename(f))[0]] = (f, 0)
+        else:
+            if not a.order:
+                p.error("--scanned with a single PDF needs --order")
+            ids = [l.strip() for l in open(a.order) if l.strip()]
+            scanned = {fid: (a.scanned, i) for i, fid in enumerate(ids)}
+        forms = [f for f in forms if f in scanned]
     if a.limit:
         forms = forms[:a.limit]
     print(f"{a.subset}: {len(forms)} forms with images ({len(missing)} listed forms have no image)")
 
     kind, _, v = a.degrade.partition("=")
     value = float(v) if v else 0.0
-    geometry_kept = kind != "rotate"      # box metrics need the page geometry of the IAM boxes
+    geometry_kept = kind != "rotate" and not a.scanned      # box metrics need the page geometry of the IAM boxes
     rec = WordRecognizer(a.model)
     cfg = SegmenterConfig(rule_band=True, gap_factor=a.gap_factor, adaptive_gaps=a.adaptive_gaps,
                           gap_min=a.gap_min, gap_max=a.gap_max, deskew=a.deskew)
@@ -175,10 +189,14 @@ def main():
     rows, t0 = [], time.time()
     with tempfile.TemporaryDirectory() as tmp:
         for k, form in enumerate(forms):
-            pdf = os.path.join(tmp, form + ".pdf")
             scan = cv2.imread(paths[form], cv2.IMREAD_GRAYSCALE)
-            make_pdf(degrade(scan, kind, value, seed=k), pdf, a.pdf_dpi, a.jpeg_quality)
-            gray = next(load_pages(pdf, 300))
+            if a.scanned:                          # a real scan: page geometry differs from IAM's
+                path, idx = scanned[form]
+                gray = next(g for i, g in enumerate(load_pages(path, 300)) if i == idx)
+            else:
+                pdf = os.path.join(tmp, form + ".pdf")
+                make_pdf(degrade(scan, kind, value, seed=k), pdf, a.pdf_dpi, a.jpeg_quality)
+                gray = next(load_pages(pdf, 300))
             sy, sx = scan.shape[0] / gray.shape[0], scan.shape[1] / gray.shape[1]   # PDF render -> scan pixels
 
             page = recognize_page(gray, rec, cfg)
@@ -216,7 +234,7 @@ def main():
         oracle_cer=100 * tot["oce"] / tot["ocn"], oracle_wer=100 * tot["owe"] / tot["own"],
         box_precision=100 * tot["tp"] / max(1, tot["np"]) if geometry_kept else None,
         box_recall=100 * tot["tp"] / max(1, tot["ng"]) if geometry_kept else None,
-        degrade=a.degrade, pdf_dpi=a.pdf_dpi, jpeg_quality=a.jpeg_quality, deskew=a.deskew,
+        degrade=a.degrade, scanned=bool(a.scanned), pdf_dpi=a.pdf_dpi, jpeg_quality=a.jpeg_quality, deskew=a.deskew,
         reference_chars=tot["cn"], reference_words=tot["wn"], seconds=round(time.time() - t0, 1))
     with open(os.path.join(a.out, "pages.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)

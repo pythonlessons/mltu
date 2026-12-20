@@ -1,0 +1,11 @@
+condition,description,page_cer,page_wer,box_precision,box_recall
+clean,"300 dpi, JPEG quality 95",24.30,62.99,79.3,64.9
+dpi200,200 dpi,24.47,62.76,79.8,64.9
+dpi150,150 dpi,24.38,62.45,80.1,64.6
+jpeg50,JPEG quality 50,24.35,63.04,79.4,64.8
+jpeg25,JPEG quality 25,24.29,62.92,79.3,64.7
+rotate2,rotated by 2 degrees,24.21,62.90,,
+rotate4,rotated by 4 degrees,24.41,62.94,,
+noise15,"Gaussian noise, SD 15 grey levels",24.46,63.62,78.4,64.9
+background06,"uneven illumination, down to 60% brightness",24.35,62.79,79.4,65.0
+blur15,"Gaussian blur, sigma 1.5 px",24.85,62.47,80.8,64.2

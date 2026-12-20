@@ -52,7 +52,30 @@ CER was 20.1% (interquartile range 14.8–30.0%). More than half of the page-lev
 comes from segmentation, not from recognition. Page WER is high because a word split in two or two
 words merged into one count as errors even when every letter is read correctly.
 
-Evaluation uses IAM form scans converted to PDF, not scanned PDF documents from other sources;
+### Simulated scanning conditions
+
+`results/iam_forms/test_scan_conditions.csv`: the same 131 test forms, degraded before they were
+stored as PDFs (deskewing on). Page CER stayed between 24.2% and 24.9% for every condition:
+resolution down to 150 dpi, JPEG quality down to 25, rotation by 2° and 4°, Gaussian noise
+(SD 15 grey levels), uneven illumination (down to 60% brightness) and blur (sigma 1.5 px).
+Deskewing is what keeps rotated pages usable: on 30 training forms rotated by 2°, page CER was
+123.3% without it and 14.2% with it (`results/iam_forms/train30_deskew.csv`). These conditions are
+simulated and mild; segmentation, not image quality, limits the result.
+
+### Real rescanned pages
+
+`print_iam_test_forms_20.pdf` holds 20 forms from the test set, one per page. Print it at 100% scale,
+scan it to a single PDF in the same page order (300 dpi, greyscale), and evaluate with
+
+```bash
+python evaluate_iam_forms.py --forms DIR --ascii ascii/ --partition largeWriterIndependentTextLineRecognitionTask/ \
+    --model Models/pdf_htr --subset test --scanned rescan.pdf --order print_order.txt --out eval_rescan
+```
+
+Word-box precision and recall are not reported for real scans, because the page geometry differs
+from IAM's; page CER and WER and the oracle are.
+
+Apart from the rescanned pages, evaluation uses IAM form scans converted to PDF, not scanned documents from other sources;
 the reference text is the IAM transcription with punctuation attached to the preceding word.
 
 ## Scope and limits
