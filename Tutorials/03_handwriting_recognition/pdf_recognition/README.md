@@ -34,6 +34,27 @@ python evaluate_iam_forms.py --forms DIR --ascii ascii/ --partition largeWriterI
                              --model Models/pdf_htr --subset test --out eval_test
 ```
 
+## Results on IAM form pages
+
+Model: the original network of `../model.py`, trained on the writer-independent IAM partition
+(46,956 training words, 283 writers; test CER on single words 10.2%). Segmentation setting: word gap
+of 0.40 text heights, chosen on 30 training forms (`results/iam_forms/train30_tuning.csv`) before
+any test form was run. Test: all 131 forms of the official writer-independent test set, each saved
+as a one-page PDF at 300 dpi (`results/iam_forms/test_summary.json`, per page `test_pages.csv`).
+
+| | CER, % | WER, % |
+|---|---|---|
+| Whole page through the PDF pipeline | 24.28 | 62.83 |
+| Same model on IAM's own word boxes (perfect segmentation) | 10.11 | 24.50 |
+
+Word boxes found: precision 79.6%, recall 65.0% (IoU ≥ 0.5 with IAM's word boxes). The median page
+CER was 20.1% (interquartile range 14.8–30.0%). More than half of the page-level character error thus
+comes from segmentation, not from recognition. Page WER is high because a word split in two or two
+words merged into one count as errors even when every letter is read correctly.
+
+Evaluation uses IAM form scans converted to PDF, not scanned PDF documents from other sources;
+the reference text is the IAM transcription with punctuation attached to the preceding word.
+
 ## Scope and limits
 
 The recogniser reads English handwriting of the kind found in IAM. Printed text, tables,
