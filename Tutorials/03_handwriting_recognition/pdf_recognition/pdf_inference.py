@@ -79,11 +79,15 @@ def main():
     p.add_argument("--dpi", type=int, default=300, help="rendering resolution for PDF pages")
     p.add_argument("--rule-band", action="store_true", help="keep only the ruled band with most ink (IAM-style forms)")
     p.add_argument("--gap-factor", type=float, default=SegmenterConfig.gap_factor)
+    p.add_argument("--adaptive-gaps", action="store_true", help="choose the word gap per line (Otsu)")
+    p.add_argument("--gap-min", type=float, default=SegmenterConfig.gap_min)
+    p.add_argument("--gap-max", type=float, default=SegmenterConfig.gap_max)
     p.add_argument("--overlay", action="store_true", help="also save pages with word boxes drawn")
     a = p.parse_args()
 
     rec = WordRecognizer(a.model)
-    cfg = SegmenterConfig(rule_band=a.rule_band, gap_factor=a.gap_factor)
+    cfg = SegmenterConfig(rule_band=a.rule_band, gap_factor=a.gap_factor, adaptive_gaps=a.adaptive_gaps,
+                          gap_min=a.gap_min, gap_max=a.gap_max)
     os.makedirs(a.out, exist_ok=True)
     for path in a.inputs:
         name = os.path.splitext(os.path.basename(path))[0]

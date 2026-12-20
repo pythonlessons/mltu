@@ -110,6 +110,9 @@ def main():
     p.add_argument("--subset", default="test", choices=["train", "val", "test"])
     p.add_argument("--limit", type=int, default=0, help="use only the first N forms (0 = all)")
     p.add_argument("--gap-factor", type=float, default=SegmenterConfig.gap_factor)
+    p.add_argument("--adaptive-gaps", action="store_true", help="choose the word gap per line (Otsu)")
+    p.add_argument("--gap-min", type=float, default=SegmenterConfig.gap_min)
+    p.add_argument("--gap-max", type=float, default=SegmenterConfig.gap_max)
     p.add_argument("--out", default="eval_forms")
     a = p.parse_args()
 
@@ -123,7 +126,8 @@ def main():
     print(f"{a.subset}: {len(forms)} forms with images ({len(missing)} listed forms have no image)")
 
     rec = WordRecognizer(a.model)
-    cfg = SegmenterConfig(rule_band=True, gap_factor=a.gap_factor)
+    cfg = SegmenterConfig(rule_band=True, gap_factor=a.gap_factor, adaptive_gaps=a.adaptive_gaps,
+                          gap_min=a.gap_min, gap_max=a.gap_max)
     os.makedirs(a.out, exist_ok=True)
     tot = dict(ce=0, cn=0, we=0, wn=0, oce=0, ocn=0, owe=0, own=0, tp=0, np=0, ng=0)
     rows, t0 = [], time.time()
@@ -165,7 +169,8 @@ def main():
                 print(f"  {k + 1}/{len(forms)} forms, {time.time() - t0:.0f} s", flush=True)
 
     summary = dict(
-        subset=a.subset, forms=len(forms), gap_factor=a.gap_factor,
+        subset=a.subset, forms=len(forms), gap_factor=a.gap_factor, adaptive_gaps=a.adaptive_gaps,
+        gap_min=a.gap_min, gap_max=a.gap_max,
         page_cer=100 * tot["ce"] / tot["cn"], page_wer=100 * tot["we"] / tot["wn"],
         oracle_cer=100 * tot["oce"] / tot["ocn"], oracle_wer=100 * tot["owe"] / tot["own"],
         box_precision=100 * tot["tp"] / max(1, tot["np"]), box_recall=100 * tot["tp"] / max(1, tot["ng"]),

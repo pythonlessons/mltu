@@ -35,7 +35,10 @@ class SegmenterConfig:
     rule_band: bool = False          # cut to the ruled band with most ink (IAM-style forms)
     line_smear: float = 3.0          # horizontal smearing for line finding, in text heights
     line_min_gap: float = 0.35       # minimum distance between line centres, in text heights
-    gap_factor: float = 0.40         # word gap threshold, in text heights
+    gap_factor: float = 0.40         # word gap threshold, in text heights (fixed, or fallback for short lines)
+    adaptive_gaps: bool = False      # choose the word gap threshold per line from its gap distribution
+    gap_min: float = 0.2             # bounds of the adaptive threshold, in text heights
+    gap_max: float = 0.8
     margin: float = 0.12             # crop margin, in text heights
     mark_size: float = 0.45          # components smaller than this (both sides) are marks, in text heights
     small_word: float = 0.8          # words smaller than this (both sides) are treated as punctuation
@@ -123,6 +126,30 @@ def _line_bands(ink: np.ndarray, th: float, cfg: SegmenterConfig) -> typing.List
     return bands
 
 
+def _line_gap_threshold(comps, stats, th: float, cfg: "SegmenterConfig") -> float:
+    """Word gap threshold for one line. With adaptive gaps, the horizontal gaps between the
+    line's components are split into within-word and between-word gaps by Otsu's criterion,
+    and the result is kept within [gap_min, gap_max] text heights; otherwise gap_factor is used."""
+    if not cfg.adaptive_gaps:
+        return cfg.gap_factor * th
+    gaps, right = [], stats[comps[0], 0] + stats[comps[0], 2]
+    for c in comps[1:]:
+        x = stats[c, 0]
+        if x > right:
+            gaps.append(x - right)
+        right = max(right, x + stats[c, 2])
+    if len(gaps) < 4:
+        return cfg.gap_factor * th
+    g = np.sort(np.asarray(gaps, float))
+    best, thr = -1.0, cfg.gap_factor * th
+    for i in range(1, len(g)):
+        w0, w1 = i / len(g), 1 - i / len(g)
+        between = w0 * w1 * (g[:i].mean() - g[i:].mean()) ** 2
+        if between > best:
+            best, thr = between, (g[i - 1] + g[i]) / 2
+    return float(np.clip(thr, cfg.gap_min * th, cfg.gap_max * th))
+
+
 def segment(gray: np.ndarray, cfg: SegmenterConfig = SegmenterConfig()) -> typing.List[Word]:
     ink = binarize(gray)
     y_off = 0
@@ -160,10 +187,11 @@ def segment(gray: np.ndarray, cfg: SegmenterConfig = SegmenterConfig()) -> typin
         if not comps:
             continue
         comps.sort(key=lambda c: stats[c, cv2.CC_STAT_LEFT])
+        gap_thr = _line_gap_threshold(comps, stats, th, cfg)
         groups, cur, right = [], [comps[0]], stats[comps[0], 0] + stats[comps[0], 2]
         for c in comps[1:]:
             x = stats[c, cv2.CC_STAT_LEFT]
-            if x - right > cfg.gap_factor * th:
+            if x - right > gap_thr:
                 groups.append(cur); cur = []
             cur.append(c)
             right = max(right, x + stats[c, cv2.CC_STAT_WIDTH])
