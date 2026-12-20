@@ -1,0 +1,9 @@
+opencv-python-headless>=4.8
+onnxruntime>=1.17
+pypdfium2>=4.20
+pillow>=10.0
+pyyaml>=6.0
+numpy>=1.24
+# export_onnx.py only
+tensorflow>=2.16
+onnx>=1.15

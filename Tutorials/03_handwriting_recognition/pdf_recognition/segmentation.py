@@ -1,0 +1,170 @@
+"""Classical page segmentation into text lines and words (OpenCV only, no learned model).
+
+Steps
+  1. Binarisation: the background is estimated by a large morphological closing and divided
+     out, then Otsu's threshold is applied; components smaller than `min_area` are removed.
+  2. Region: optionally, the page is cut to the band between ruled lines that holds most ink
+     (`rule_band`, for forms such as IAM's whose handwriting sits between two printed rules).
+  3. Lines: ink components are grouped into lines from the horizontal projection profile of
+     a horizontally smeared image; each component goes to the line band holding its centre.
+  4. Words: within a line, components are merged into words wherever the horizontal gap
+     between them is smaller than `gap_factor` times the line's median stroke height.
+  5. Crops: each word is cut from the grey image with a small margin; pixels that belong to
+     other words or lines are painted white.
+
+All lengths are relative to the estimated text height, so the defaults do not depend on the
+scan resolution. Parameters were tuned on IAM training forms only.
+"""
+import dataclasses
+import typing
+
+import cv2
+import numpy as np
+
+
+@dataclasses.dataclass
+class Word:
+    box: typing.Tuple[int, int, int, int]    # x0, y0, x1, y1 in page pixels
+    line: int
+    image: np.ndarray = dataclasses.field(repr=False, default=None)
+
+
+@dataclasses.dataclass
+class SegmenterConfig:
+    min_area_frac: float = 0.02      # components smaller than this fraction of (text height)^2 are noise
+    rule_band: bool = False          # cut to the ruled band with most ink (IAM-style forms)
+    line_smear: float = 3.0          # horizontal smearing for line finding, in text heights
+    line_min_gap: float = 0.45       # minimum distance between line centres, in text heights
+    gap_factor: float = 0.55         # word gap threshold, in text heights
+    margin: float = 0.12             # crop margin, in text heights
+
+
+def binarize(gray: np.ndarray) -> np.ndarray:
+    """Ink = 255, background = 0."""
+    k = max(15, (min(gray.shape) // 40) | 1)
+    background = cv2.morphologyEx(gray, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (k, k)))
+    norm = cv2.divide(gray, background, scale=255)
+    _, ink = cv2.threshold(norm, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    return ink
+
+
+def text_height(ink: np.ndarray) -> float:
+    """Median height of mid-sized connected components: a scale for every other length."""
+    n, _, stats, _ = cv2.connectedComponentsWithStats(ink, connectivity=8)
+    h = stats[1:, cv2.CC_STAT_HEIGHT]
+    h = h[(h > 3) & (h < ink.shape[0] / 8)]
+    return float(np.median(h)) if len(h) else 20.0
+
+
+def find_rules(ink: np.ndarray) -> typing.List[int]:
+    """Rows of long horizontal printed lines (at least half the page width)."""
+    w = ink.shape[1]
+    lines = cv2.morphologyEx(ink, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (w // 2, 1)))
+    rows = np.where(lines.sum(1) > 0)[0]
+    if not len(rows):
+        return []
+    groups = np.split(rows, np.where(np.diff(rows) > 5)[0] + 1)
+    return [int(g.mean()) for g in groups]
+
+
+def rule_band_bounds(ink: np.ndarray) -> typing.Tuple[int, int]:
+    rules = find_rules(ink)
+    edges = [0] + rules + [ink.shape[0]]
+    best, bounds = -1, (0, ink.shape[0])
+    for a, b in zip(edges[:-1], edges[1:]):
+        if b - a < ink.shape[0] * 0.1:
+            continue
+        mass = int(ink[a + 10:b - 10].sum()) if b - a > 20 else 0
+        if mass > best:
+            best, bounds = mass, (a + 10, b - 10)
+    return bounds
+
+
+def _line_bands(ink: np.ndarray, th: float, cfg: SegmenterConfig) -> typing.List[typing.Tuple[int, int, int]]:
+    """Return (top, centre, bottom) of each text line."""
+    smear = cv2.dilate(ink, cv2.getStructuringElement(cv2.MORPH_RECT, (max(3, int(cfg.line_smear * th)), 1)))
+    profile = smear.sum(1).astype(float) / 255
+    k = max(3, int(th * 0.5)) | 1
+    profile = np.convolve(profile, np.ones(k) / k, mode="same")
+    if profile.max() <= 0:
+        return []
+    thr = 0.15 * np.percentile(profile[profile > 0], 90)
+    # peaks: local maxima above thr at least line_min_gap * th apart (greedy, strongest first)
+    min_d = max(3, int(cfg.line_min_gap * th * 2))
+    order = np.argsort(-profile)
+    peaks = []
+    for i in order:
+        if profile[i] < thr:
+            break
+        if all(abs(i - p) >= min_d for p in peaks):
+            peaks.append(int(i))
+    peaks.sort()
+    bands = []
+    for j, c in enumerate(peaks):
+        top = 0 if j == 0 else peaks[j - 1] + int(np.argmin(profile[peaks[j - 1]:c + 1]))
+        bot = ink.shape[0] if j == len(peaks) - 1 else c + int(np.argmin(profile[c:peaks[j + 1] + 1]))
+        bands.append((top, c, bot))
+    return bands
+
+
+def segment(gray: np.ndarray, cfg: SegmenterConfig = SegmenterConfig()) -> typing.List[Word]:
+    ink = binarize(gray)
+    y_off = 0
+    if cfg.rule_band:
+        y0, y1 = rule_band_bounds(ink)
+        ink, y_off = ink[y0:y1].copy(), y0
+        rules = cv2.morphologyEx(ink, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (ink.shape[1] // 2, 1)))
+        ink[rules > 0] = 0
+    th = text_height(ink)
+    n, labels, stats, cents = cv2.connectedComponentsWithStats(ink, connectivity=8)
+    keep = np.zeros(n, bool)
+    keep[1:] = stats[1:, cv2.CC_STAT_AREA] >= cfg.min_area_frac * th * th
+    clean = np.where(keep[labels], 255, 0).astype(np.uint8)
+    bands = _line_bands(clean, th, cfg)
+    if not bands:
+        return []
+    tops = np.array([b[0] for b in bands])
+
+    # assign each component to the band holding its vertical centre
+    comp_line = np.full(n, -1)
+    for c in np.where(keep)[0]:
+        comp_line[c] = int(np.searchsorted(tops, cents[c, 1], side="right") - 1)
+
+    words: typing.List[Word] = []
+    owner = np.full(n, -1)                      # component -> word index
+    for li in range(len(bands)):
+        comps = [c for c in np.where(comp_line == li)[0]]
+        if not comps:
+            continue
+        comps.sort(key=lambda c: stats[c, cv2.CC_STAT_LEFT])
+        groups, cur, right = [], [comps[0]], stats[comps[0], 0] + stats[comps[0], 2]
+        for c in comps[1:]:
+            x = stats[c, cv2.CC_STAT_LEFT]
+            if x - right > cfg.gap_factor * th:
+                groups.append(cur); cur = []
+            cur.append(c)
+            right = max(right, x + stats[c, cv2.CC_STAT_WIDTH])
+        groups.append(cur)
+        for g in groups:
+            x0 = min(stats[c, 0] for c in g); y0 = min(stats[c, 1] for c in g)
+            x1 = max(stats[c, 0] + stats[c, 2] for c in g); y1 = max(stats[c, 1] + stats[c, 3] for c in g)
+            if (x1 - x0) * (y1 - y0) < 0.04 * th * th:      # lone speck
+                continue
+            for c in g:
+                owner[c] = len(words)
+            words.append(Word(box=(int(x0), int(y0 + y_off), int(x1), int(y1 + y_off)), line=li))
+
+    # crops from the grey page, other words' ink painted white
+    m = int(cfg.margin * th)
+    for wi, w in enumerate(words):
+        x0, y0, x1, y1 = w.box
+        X0, Y0 = max(0, x0 - m), max(0, y0 - m)
+        X1, Y1 = min(gray.shape[1], x1 + m), min(gray.shape[0], y1 + m)
+        crop = gray[Y0:Y1, X0:X1].copy()
+        lab = labels[Y0 - y_off:Y1 - y_off, X0:X1] if Y1 - y_off <= labels.shape[0] and Y0 >= y_off else None
+        if lab is not None and lab.shape == crop.shape:
+            foreign = (lab > 0) & (owner[lab] >= 0) & (owner[lab] != wi)   # only ink of other words
+            foreign = cv2.dilate(foreign.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+            crop[foreign] = 255
+        w.image = crop
+    return words
