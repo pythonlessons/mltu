@@ -166,7 +166,7 @@ def main():
 
     kind, _, v = a.degrade.partition("=")
     value = float(v) if v else 0.0
-    geometry_kept = kind != "rotate" and not a.deskew      # box metrics need unchanged page geometry
+    geometry_kept = kind != "rotate"      # box metrics need the page geometry of the IAM boxes
     rec = WordRecognizer(a.model)
     cfg = SegmenterConfig(rule_band=True, gap_factor=a.gap_factor, adaptive_gaps=a.adaptive_gaps,
                           gap_min=a.gap_min, gap_max=a.gap_max, deskew=a.deskew)

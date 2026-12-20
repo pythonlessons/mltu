@@ -175,11 +175,15 @@ def _line_gap_threshold(comps, stats, th: float, cfg: "SegmenterConfig") -> floa
 
 def segment(gray: np.ndarray, cfg: SegmenterConfig = SegmenterConfig()) -> typing.List[Word]:
     """Words of a page. With cfg.deskew the page is first rotated so that lines are
-    horizontal; boxes then refer to the rotated page (see Word.box)."""
+    horizontal; word images come from the straightened page, and boxes are mapped back
+    to the coordinates of the page as given."""
     ink = binarize(gray)
+    back = None
     if cfg.deskew:
         angle = estimate_skew(ink)
         if abs(angle) > 1e-6:
+            h, w = gray.shape
+            back = cv2.invertAffineTransform(cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1.0))
             gray = rotate(gray, angle)
             ink = binarize(gray)
     y_off = 0
@@ -294,4 +298,9 @@ def segment(gray: np.ndarray, cfg: SegmenterConfig = SegmenterConfig()) -> typin
             foreign = cv2.dilate(foreign.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
             crop[foreign] = 255
         w.image = crop
+    if back is not None:                         # boxes in the coordinates of the input page
+        for w in words:
+            x0, y0, x1, y1 = w.box
+            pts = np.array([[x0, y0, 1], [x1, y0, 1], [x0, y1, 1], [x1, y1, 1]], float) @ back.T
+            w.box = (int(pts[:, 0].min()), int(pts[:, 1].min()), int(pts[:, 0].max()), int(pts[:, 1].max()))
     return words
