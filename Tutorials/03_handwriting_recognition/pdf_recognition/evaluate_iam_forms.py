@@ -1,0 +1,248 @@
+"""Evaluate the PDF pipeline on whole IAM form pages.
+
+Each selected form scan is saved as a one-page PDF (300 dpi) and passed through the same
+code as pdf_inference.py. The recognised page text is compared with the IAM transcription
+of the handwritten part (lines.txt). Three groups of numbers are reported:
+
+  page   CER and WER of the whole page text (Eqs. 1 and 2 summed over all pages), after
+         normalising white space and attaching punctuation to the preceding word in both
+         reference and output, since IAM separates punctuation marks as words.
+  boxes  word detection precision and recall: a detected box matches an IAM word box
+         (words.txt) when their intersection over union is at least 0.5.
+  oracle word CER and WER when the same model reads the IAM word boxes cut from the same
+         pages, i.e. with perfect segmentation. The gap to "page" is the cost of segmentation.
+
+Forms are selected by the official writer-independent partition: a form belongs to a set
+when all its lines are listed in that set's file. Tune on --subset train, report --subset test.
+
+  python evaluate_iam_forms.py --forms DIR --ascii DIR --partition DIR --model Models/pdf_htr \
+                               --subset test --out eval_test
+"""
+import argparse
+import csv
+import glob
+import json
+import os
+import sys
+import re
+import tempfile
+import time
+
+import cv2
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # sibling modules, also with PYTHONSAFEPATH
+
+from pdf_inference import load_pages, recognize_page
+from recognizer import WordRecognizer
+from segmentation import SegmenterConfig
+
+PUNCT = re.compile(r"\s+([.,;:!?)\]}]|'(?:s|t|d|ll|re|ve|m)\b)")
+
+
+def normalise(text: str) -> str:
+    text = re.sub(r"\s+", " ", text).strip()
+    return PUNCT.sub(r"\1", text)
+
+
+def edits(a, b) -> int:
+    """Levenshtein distance between two sequences."""
+    prev = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        cur = [i]
+        for j, y in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x != y)))
+        prev = cur
+    return prev[-1]
+
+
+def read_iam(ascii_dir: str):
+    lines, words = {}, {}
+    for l in open(os.path.join(ascii_dir, "lines.txt"), encoding="utf-8"):
+        if l.startswith("#") or not l.strip():
+            continue
+        s = l.rstrip("\n").split(" ")
+        lines[s[0]] = s[-1].replace("|", " ")
+    for l in open(os.path.join(ascii_dir, "words.txt"), encoding="utf-8"):
+        if l.startswith("#") or not l.strip():
+            continue
+        s = l.rstrip("\n").split(" ")
+        x, y, w, h = map(int, s[3:7])
+        words[s[0]] = dict(seg=s[1], box=(x, y, x + w, y + h), text=s[-1])
+    return lines, words
+
+
+def select_forms(lines: dict, partition_dir: str, subset: str):
+    files = {"train": ["trainset.txt"], "val": ["validationset1.txt", "validationset2.txt"], "test": ["testset.txt"]}[subset]
+    chosen = set()
+    for f in files:
+        chosen |= {l.strip() for l in open(os.path.join(partition_dir, f)) if l.strip()}
+    by_form = {}
+    for lid in lines:
+        by_form.setdefault("-".join(lid.split("-")[:2]), []).append(lid)
+    return sorted(f for f, ls in by_form.items() if all(l in chosen for l in ls))
+
+
+def iou(a, b) -> float:
+    ix = max(0, min(a[2], b[2]) - max(a[0], b[0])); iy = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union > 0 else 0.0
+
+
+def match(pred, gold, thr=0.5) -> int:
+    pairs = sorted(((iou(p, g), i, j) for i, p in enumerate(pred) for j, g in enumerate(gold)), reverse=True)
+    used_p, used_g, n = set(), set(), 0
+    for v, i, j in pairs:
+        if v < thr:
+            break
+        if i not in used_p and j not in used_g:
+            used_p.add(i); used_g.add(j); n += 1
+    return n
+
+
+def degrade(img: np.ndarray, kind: str, value: float, seed: int) -> np.ndarray:
+    """Simulated scanning conditions, applied to the 300-dpi form scan before it becomes a PDF.
+      rotate      page rotated by +-value degrees (sign chosen per form)
+      noise       Gaussian noise with standard deviation `value` grey levels
+      background  uneven illumination: brightness falls linearly to `value` (0-1) across the page
+      blur        Gaussian blur with sigma `value` pixels
+    Resolution and JPEG compression are set with --pdf-dpi and --jpeg-quality instead."""
+    rng = np.random.default_rng(seed)
+    out = img.astype(np.float32)
+    if kind == "rotate":
+        h, w = img.shape
+        a = value * (1 if rng.random() < 0.5 else -1)
+        m = cv2.getRotationMatrix2D((w / 2, h / 2), a, 1.0)
+        out = cv2.warpAffine(out, m, (w, h), flags=cv2.INTER_LINEAR, borderValue=255)
+    elif kind == "noise":
+        out = out + rng.normal(0, value, out.shape)
+    elif kind == "background":
+        h, w = img.shape
+        yy, xx = np.mgrid[0:h, 0:w]
+        out = out * (1 - (1 - value) * (xx / w + yy / h) / 2)
+    elif kind == "blur":
+        out = cv2.GaussianBlur(out, (0, 0), value)
+    elif kind != "none":
+        raise ValueError(f"unknown degradation {kind}")
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def make_pdf(img: np.ndarray, path: str, dpi: int, quality: int) -> None:
+    """One-page PDF holding the image as a JPEG at `dpi` (downsampled from 300 dpi)."""
+    from PIL import Image
+    if dpi != 300:
+        img = cv2.resize(img, None, fx=dpi / 300, fy=dpi / 300, interpolation=cv2.INTER_AREA)
+    Image.fromarray(img).save(path, resolution=dpi, quality=quality)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--forms", required=True, help="folder holding the IAM form images (any depth)")
+    p.add_argument("--ascii", required=True, help="folder with lines.txt and words.txt")
+    p.add_argument("--partition", required=True, help="folder with trainset.txt, ..., testset.txt")
+    p.add_argument("--model", required=True)
+    p.add_argument("--subset", default="test", choices=["train", "val", "test"])
+    p.add_argument("--limit", type=int, default=0, help="use only the first N forms (0 = all)")
+    p.add_argument("--gap-factor", type=float, default=SegmenterConfig.gap_factor)
+    p.add_argument("--no-deskew", dest="deskew", action="store_false", help="do not straighten rotated pages")
+    p.add_argument("--adaptive-gaps", action="store_true", help="choose the word gap per line (Otsu)")
+    p.add_argument("--gap-min", type=float, default=SegmenterConfig.gap_min)
+    p.add_argument("--gap-max", type=float, default=SegmenterConfig.gap_max)
+    p.add_argument("--out", default="eval_forms")
+    p.add_argument("--pdf-dpi", type=int, default=300, help="resolution of the image stored in the PDF")
+    p.add_argument("--jpeg-quality", type=int, default=95, help="JPEG quality of the image stored in the PDF")
+    p.add_argument("--degrade", default="none", help="KIND=VALUE: rotate=2, noise=15, background=0.6, blur=1.5")
+    p.add_argument("--scanned", help="real scans instead of simulated PDFs: a folder of <form id>.pdf files, "
+                                     "or one multi-page PDF together with --order")
+    p.add_argument("--order", help="text file with one form id per page of the --scanned PDF")
+    a = p.parse_args()
+
+    lines, words = read_iam(a.ascii)
+    forms = select_forms(lines, a.partition, a.subset)
+    paths = {os.path.splitext(os.path.basename(f))[0]: f for f in glob.glob(os.path.join(a.forms, "**", "*.png"), recursive=True)}
+    missing = [f for f in forms if f not in paths]
+    forms = [f for f in forms if f in paths]
+    scanned = {}
+    if a.scanned:                                  # form id -> (pdf path, page index)
+        if os.path.isdir(a.scanned):
+            for f in glob.glob(os.path.join(a.scanned, "*.pdf")):
+                scanned[os.path.splitext(os.path.basename(f))[0]] = (f, 0)
+        else:
+            if not a.order:
+                p.error("--scanned with a single PDF needs --order")
+            ids = [l.strip() for l in open(a.order) if l.strip()]
+            scanned = {fid: (a.scanned, i) for i, fid in enumerate(ids)}
+        forms = [f for f in forms if f in scanned]
+    if a.limit:
+        forms = forms[:a.limit]
+    print(f"{a.subset}: {len(forms)} forms with images ({len(missing)} listed forms have no image)")
+
+    kind, _, v = a.degrade.partition("=")
+    value = float(v) if v else 0.0
+    geometry_kept = kind != "rotate" and not a.scanned      # box metrics need the page geometry of the IAM boxes
+    rec = WordRecognizer(a.model)
+    cfg = SegmenterConfig(rule_band=True, gap_factor=a.gap_factor, adaptive_gaps=a.adaptive_gaps,
+                          gap_min=a.gap_min, gap_max=a.gap_max, deskew=a.deskew)
+    os.makedirs(a.out, exist_ok=True)
+    tot = dict(ce=0, cn=0, we=0, wn=0, oce=0, ocn=0, owe=0, own=0, tp=0, np=0, ng=0)
+    rows, t0 = [], time.time()
+    with tempfile.TemporaryDirectory() as tmp:
+        for k, form in enumerate(forms):
+            scan = cv2.imread(paths[form], cv2.IMREAD_GRAYSCALE)
+            if a.scanned:                          # a real scan: page geometry differs from IAM's
+                path, idx = scanned[form]
+                gray = next(g for i, g in enumerate(load_pages(path, 300)) if i == idx)
+            else:
+                pdf = os.path.join(tmp, form + ".pdf")
+                make_pdf(degrade(scan, kind, value, seed=k), pdf, a.pdf_dpi, a.jpeg_quality)
+                gray = next(load_pages(pdf, 300))
+            sy, sx = scan.shape[0] / gray.shape[0], scan.shape[1] / gray.shape[1]   # PDF render -> scan pixels
+
+            page = recognize_page(gray, rec, cfg)
+            ref = normalise("\n".join(lines[l] for l in sorted(lines) if l.startswith(form + "-")))
+            hyp = normalise(page["text"])
+            ce, we = edits(ref, hyp), edits(ref.split(), hyp.split())
+
+            gold = [w for wid, w in words.items() if wid.startswith(form + "-") and w["box"][2] > w["box"][0] >= 0]
+            pred = [(int(d["box"][0] * sx), int(d["box"][1] * sy), int(d["box"][2] * sx), int(d["box"][3] * sy))
+                    for line in page["lines"] for d in line]
+            tp = match(pred, [w["box"] for w in gold]) if geometry_kept else 0
+
+            ok = [w for w in gold if w["seg"] == "ok" and w["text"]]          # oracle: IAM's own word boxes
+            crops = [scan[y0:y1, x0:x1] for (x0, y0, x1, y1) in (w["box"] for w in ok)]
+            outs = rec(crops) if crops else []
+            oce = sum(edits(w["text"], o[0]) for w, o in zip(ok, outs))
+            ocn = sum(len(w["text"]) for w in ok)
+            owe = sum(w["text"] != o[0] for w, o in zip(ok, outs))
+
+            for key, v in dict(ce=ce, cn=len(ref), we=we, wn=len(ref.split()), oce=oce, ocn=ocn, owe=owe,
+                               own=len(ok), tp=tp, np=len(pred), ng=len(gold)).items():
+                tot[key] += v
+            rows.append(dict(form=form, ref_chars=len(ref), cer=round(100 * ce / max(1, len(ref)), 2),
+                             wer=round(100 * we / max(1, len(ref.split())), 2), detected=len(pred), gold=len(gold),
+                             matched=tp, oracle_cer=round(100 * oce / max(1, ocn), 2)))
+            with open(os.path.join(a.out, form + ".txt"), "w", encoding="utf-8") as f:
+                f.write("REFERENCE\n" + ref + "\n\nRECOGNISED\n" + hyp + "\n")
+            if (k + 1) % 10 == 0:
+                print(f"  {k + 1}/{len(forms)} forms, {time.time() - t0:.0f} s", flush=True)
+
+    summary = dict(
+        subset=a.subset, forms=len(forms), gap_factor=a.gap_factor, adaptive_gaps=a.adaptive_gaps,
+        gap_min=a.gap_min, gap_max=a.gap_max,
+        page_cer=100 * tot["ce"] / tot["cn"], page_wer=100 * tot["we"] / tot["wn"],
+        oracle_cer=100 * tot["oce"] / tot["ocn"], oracle_wer=100 * tot["owe"] / tot["own"],
+        box_precision=100 * tot["tp"] / max(1, tot["np"]) if geometry_kept else None,
+        box_recall=100 * tot["tp"] / max(1, tot["ng"]) if geometry_kept else None,
+        degrade=a.degrade, scanned=bool(a.scanned), pdf_dpi=a.pdf_dpi, jpeg_quality=a.jpeg_quality, deskew=a.deskew,
+        reference_chars=tot["cn"], reference_words=tot["wn"], seconds=round(time.time() - t0, 1))
+    with open(os.path.join(a.out, "pages.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+    with open(os.path.join(a.out, "summary.json"), "w", encoding="utf-8") as f:
+        json.dump(summary, f, indent=1)
+    for k, v in summary.items():
+        print(f"{k:>16}: {v:.2f}" if isinstance(v, float) else f"{k:>16}: {v}")
+
+
+if __name__ == "__main__":
+    main()

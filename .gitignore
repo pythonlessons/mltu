@@ -16,3 +16,6 @@ test
 build
 yolov8*
 pyrightconfig.json
+.venv
+.DS_Store
+Tutorials/03_handwriting_recognition/pdf_recognition/eval_*

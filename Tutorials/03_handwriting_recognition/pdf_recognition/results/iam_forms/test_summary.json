@@ -1,0 +1,17 @@
+{
+ "subset": "test",
+ "forms": 131,
+ "gap_factor": 0.4,
+ "adaptive_gaps": false,
+ "gap_min": 0.2,
+ "gap_max": 0.8,
+ "page_cer": 24.28038492517699,
+ "page_wer": 62.83076230154262,
+ "oracle_cer": 10.10887990611553,
+ "oracle_wer": 24.501671412653213,
+ "box_precision": 79.55007777910734,
+ "box_recall": 64.95359062042013,
+ "reference_chars": 47178,
+ "reference_words": 8881,
+ "seconds": 108.5
+}

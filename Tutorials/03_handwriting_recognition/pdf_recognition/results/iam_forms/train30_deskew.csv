@@ -1,0 +1,5 @@
+condition,deskew,page_cer,page_wer
+clean,no,14.15,42.80
+clean,yes,14.25,43.10
+rotated by 2 degrees,no,123.30,174.10
+rotated by 2 degrees,yes,14.18,42.60
