@@ -101,15 +101,17 @@ def match(pred, gold, thr=0.5) -> int:
     return n
 
 
-def degrade(img: np.ndarray, kind: str, value: float, seed: int) -> np.ndarray:
+def degrade(img: np.ndarray, kind: str, value: float, seed: int):
     """Simulated scanning conditions, applied to the 300-dpi form scan before it becomes a PDF.
       rotate      page rotated by +-value degrees (sign chosen per form)
       noise       Gaussian noise with standard deviation `value` grey levels
       background  uneven illumination: brightness falls linearly to `value` (0-1) across the page
       blur        Gaussian blur with sigma `value` pixels
-    Resolution and JPEG compression are set with --pdf-dpi and --jpeg-quality instead."""
+    Resolution and JPEG compression are set with --pdf-dpi and --jpeg-quality instead.
+    Returns the degraded image and the rotation applied, in degrees (0 unless kind is rotate)."""
     rng = np.random.default_rng(seed)
     out = img.astype(np.float32)
+    a = 0.0
     if kind == "rotate":
         h, w = img.shape
         a = value * (1 if rng.random() < 0.5 else -1)
@@ -125,7 +127,7 @@ def degrade(img: np.ndarray, kind: str, value: float, seed: int) -> np.ndarray:
         out = cv2.GaussianBlur(out, (0, 0), value)
     elif kind != "none":
         raise ValueError(f"unknown degradation {kind}")
-    return np.clip(out, 0, 255).astype(np.uint8)
+    return np.clip(out, 0, 255).astype(np.uint8), a
 
 
 def make_pdf(img: np.ndarray, path: str, dpi: int, quality: int) -> None:
@@ -152,6 +154,8 @@ def main():
     p.add_argument("--out", default="eval_forms")
     p.add_argument("--pdf-dpi", type=int, default=300, help="resolution of the image stored in the PDF")
     p.add_argument("--jpeg-quality", type=int, default=95, help="JPEG quality of the image stored in the PDF")
+    p.add_argument("--seed-offset", type=int, default=0, help="another random draw of the degradation (0 = the reported one)")
+    p.add_argument("--max-skew", type=float, default=SegmenterConfig.max_skew, help="largest rotation searched by deskewing, degrees")
     p.add_argument("--degrade", default="none", help="KIND=VALUE: rotate=2, noise=15, background=0.6, blur=1.5")
     p.add_argument("--scanned", help="real scans instead of simulated PDFs: a folder of <form id>.pdf files, "
                                      "or one multi-page PDF together with --order")
@@ -180,26 +184,30 @@ def main():
 
     kind, _, v = a.degrade.partition("=")
     value = float(v) if v else 0.0
-    geometry_kept = kind != "rotate" and not a.scanned      # box metrics need the page geometry of the IAM boxes
+    geometry_kept = not a.scanned      # box metrics need the page geometry of the IAM boxes (rotated with the page)
     rec = WordRecognizer(a.model)
     cfg = SegmenterConfig(rule_band=True, gap_factor=a.gap_factor, adaptive_gaps=a.adaptive_gaps,
-                          gap_min=a.gap_min, gap_max=a.gap_max, deskew=a.deskew)
+                          gap_min=a.gap_min, gap_max=a.gap_max, deskew=a.deskew, max_skew=a.max_skew)
     os.makedirs(a.out, exist_ok=True)
     tot = dict(ce=0, cn=0, we=0, wn=0, oce=0, ocn=0, owe=0, own=0, tp=0, np=0, ng=0)
     rows, t0 = [], time.time()
     with tempfile.TemporaryDirectory() as tmp:
         for k, form in enumerate(forms):
             scan = cv2.imread(paths[form], cv2.IMREAD_GRAYSCALE)
+            angle, t_page = 0.0, time.time()
             if a.scanned:                          # a real scan: page geometry differs from IAM's
                 path, idx = scanned[form]
                 gray = next(g for i, g in enumerate(load_pages(path, 300)) if i == idx)
             else:
                 pdf = os.path.join(tmp, form + ".pdf")
-                make_pdf(degrade(scan, kind, value, seed=k), pdf, a.pdf_dpi, a.jpeg_quality)
+                img, angle = degrade(scan, kind, value, seed=k + 1000 * a.seed_offset)
+                make_pdf(img, pdf, a.pdf_dpi, a.jpeg_quality)
+                t_page = time.time()
                 gray = next(load_pages(pdf, 300))
             sy, sx = scan.shape[0] / gray.shape[0], scan.shape[1] / gray.shape[1]   # PDF render -> scan pixels
 
             page = recognize_page(gray, rec, cfg)
+            t_page = time.time() - t_page
             ref = normalise("\n".join(lines[l] for l in sorted(lines) if l.startswith(form + "-")))
             hyp = normalise(page["text"])
             ce, we = edits(ref, hyp), edits(ref.split(), hyp.split())
@@ -207,7 +215,16 @@ def main():
             gold = [w for wid, w in words.items() if wid.startswith(form + "-") and w["box"][2] > w["box"][0] >= 0]
             pred = [(int(d["box"][0] * sx), int(d["box"][1] * sy), int(d["box"][2] * sx), int(d["box"][3] * sy))
                     for line in page["lines"] for d in line]
-            tp = match(pred, [w["box"] for w in gold]) if geometry_kept else 0
+            gboxes = [w["box"] for w in gold]
+            if not a.scanned and angle:              # IAM boxes follow the rotated page: bounding box of the rotated corners
+                h, w_ = scan.shape
+                m = cv2.getRotationMatrix2D((w_ / 2, h / 2), angle, 1.0)
+                rb = []
+                for (x0, y0, x1, y1) in gboxes:
+                    c = np.array([[x0, y0, 1], [x1, y0, 1], [x0, y1, 1], [x1, y1, 1]], float) @ m.T
+                    rb.append((int(c[:, 0].min()), int(c[:, 1].min()), int(c[:, 0].max()), int(c[:, 1].max())))
+                gboxes = rb
+            tp = match(pred, gboxes) if geometry_kept else 0
 
             ok = [w for w in gold if w["seg"] == "ok" and w["text"]]          # oracle: IAM's own word boxes
             crops = [scan[y0:y1, x0:x1] for (x0, y0, x1, y1) in (w["box"] for w in ok)]
@@ -221,7 +238,8 @@ def main():
                 tot[key] += v
             rows.append(dict(form=form, ref_chars=len(ref), cer=round(100 * ce / max(1, len(ref)), 2),
                              wer=round(100 * we / max(1, len(ref.split())), 2), detected=len(pred), gold=len(gold),
-                             matched=tp, oracle_cer=round(100 * oce / max(1, ocn), 2)))
+                             matched=tp, oracle_cer=round(100 * oce / max(1, ocn), 2),
+                             char_edits=ce, words=len(ref.split()), word_edits=we, seconds=round(t_page, 3)))
             with open(os.path.join(a.out, form + ".txt"), "w", encoding="utf-8") as f:
                 f.write("REFERENCE\n" + ref + "\n\nRECOGNISED\n" + hyp + "\n")
             if (k + 1) % 10 == 0:
@@ -235,7 +253,8 @@ def main():
         box_precision=100 * tot["tp"] / max(1, tot["np"]) if geometry_kept else None,
         box_recall=100 * tot["tp"] / max(1, tot["ng"]) if geometry_kept else None,
         degrade=a.degrade, scanned=bool(a.scanned), pdf_dpi=a.pdf_dpi, jpeg_quality=a.jpeg_quality, deskew=a.deskew,
-        reference_chars=tot["cn"], reference_words=tot["wn"], seconds=round(time.time() - t0, 1))
+        reference_chars=tot["cn"], reference_words=tot["wn"], seconds=round(time.time() - t0, 1),
+        median_page_seconds=float(np.median([r["seconds"] for r in rows])), max_skew=a.max_skew, seed_offset=a.seed_offset)
     with open(os.path.join(a.out, "pages.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     with open(os.path.join(a.out, "summary.json"), "w", encoding="utf-8") as f:

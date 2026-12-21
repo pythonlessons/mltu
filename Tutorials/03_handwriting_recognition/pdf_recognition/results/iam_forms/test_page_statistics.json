@@ -1,0 +1,24 @@
+{
+ "clean_cer": 24.3,
+ "cer_ci95": [
+  22.15,
+  26.65
+ ],
+ "wer_ci95": [
+  59.67,
+  66.41
+ ],
+ "insert_delete_substitute_pct": [
+  10.3,
+  37.3,
+  52.4
+ ],
+ "wer_punct_separate": 62.85,
+ "box_f1": 71.4,
+ "median_page_seconds": 0.393,
+ "bootstrap": {
+  "resamples": 10000,
+  "unit": "page",
+  "seed": 1
+ }
+}

@@ -40,7 +40,8 @@ class SegmenterConfig:
     gap_min: float = 0.2             # bounds of the adaptive threshold, in text heights
     gap_max: float = 0.8
     margin: float = 0.12             # crop margin, in text heights
-    deskew: bool = True              # rotate the page so that text lines are horizontal (up to +-5 degrees)
+    deskew: bool = True              # rotate the page so that text lines are horizontal
+    max_skew: float = 15.0           # largest rotation searched by deskewing, in degrees (5 in the first evaluation)
     mark_size: float = 0.45          # components smaller than this (both sides) are marks, in text heights
     small_word: float = 0.8          # words smaller than this (both sides) are treated as punctuation
     mark_reach: float = 0.8          # how far a mark may be from the word it is attached to
@@ -180,7 +181,7 @@ def segment(gray: np.ndarray, cfg: SegmenterConfig = SegmenterConfig()) -> typin
     ink = binarize(gray)
     back = None
     if cfg.deskew:
-        angle = estimate_skew(ink)
+        angle = estimate_skew(ink, cfg.max_skew)
         if abs(angle) > 1e-6:
             h, w = gray.shape
             back = cv2.invertAffineTransform(cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1.0))

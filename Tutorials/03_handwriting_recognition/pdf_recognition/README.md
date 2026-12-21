@@ -39,16 +39,19 @@ python evaluate_iam_forms.py --forms DIR --ascii ascii/ --partition largeWriterI
 Model: the original network of `../model.py`, trained on the writer-independent IAM partition
 (46,956 training words, 283 writers; test CER on single words 10.2%). Segmentation setting: word gap
 of 0.40 text heights, chosen on 30 training forms (`results/iam_forms/train30_tuning.csv`) before
-any test form was run. Test: all 131 forms of the official writer-independent test set, each saved
+any test form was run; deskewing searches rotations up to ±5° in these results (±15° is now the default,
+which gives identical results on unrotated pages). Test: all 131 forms of the official writer-independent test set, each saved
 as a one-page PDF at 300 dpi (`results/iam_forms/test_summary.json`, per page `test_pages.csv`).
 
 | | CER, % | WER, % |
 |---|---|---|
-| Whole page through the PDF pipeline | 24.28 | 62.83 |
+| Whole page through the PDF pipeline | 24.30 | 62.99 |
 | Same model on IAM's own word boxes (perfect segmentation) | 10.11 | 24.50 |
 
-Word boxes found: precision 79.6%, recall 65.0% (IoU ≥ 0.5 with IAM's word boxes). The median page
-CER was 20.1% (interquartile range 14.8–30.0%). More than half of the page-level character error thus
+Word boxes found: precision 79.3%, recall 64.9% (IoU ≥ 0.5 with IAM's word boxes). The median page
+CER was 20.3% (interquartile range 15.0–30.0%); 95% interval of page CER from a bootstrap over pages
+22.2–26.7% (`results/iam_forms/test_page_statistics.json`). A page took a median of 0.39 s to render,
+segment and recognise on two CPU cores. More than half of the page-level character error thus
 comes from segmentation, not from recognition. Page WER is high because a word split in two or two
 words merged into one count as errors even when every letter is read correctly.
 
@@ -61,6 +64,20 @@ resolution down to 150 dpi, JPEG quality down to 25, rotation by 2° and 4°, Ga
 Deskewing is what keeps rotated pages usable: on 30 training forms rotated by 2°, page CER was
 123.3% without it and 14.2% with it (`results/iam_forms/train30_deskew.csv`). These conditions are
 simulated and mild; segmentation, not image quality, limits the result.
+
+`results/iam_forms/test_scan_conditions_v2.csv` and `test_scan_conditions_bootstrap.csv` add a second
+random draw of rotation and noise, rotations of 6° and 10°, and paired bootstrap intervals of the change
+in page CER. Only blur changed page CER significantly (+0.56 points, 95% interval 0.15–0.98). Rotations
+of 6° and 10° broke the pipeline with a ±5° deskew search (page CER 121–133%) and were fully corrected
+with `--max-skew 15` (24.32% and 24.44%).
+
+### Checks on validation forms
+
+`results/iam_forms/val30_tuning.csv`: the word-gap threshold and deskewing re-checked on 30 forms of the
+validation partition (`val30_forms.txt`), whose writers the recogniser never saw. Deskewing was again
+essential (2° rotation: 139.2% CER without, 23.7% with). The gap threshold 0.48 was marginally better
+than 0.40 there (23.38% against 23.61%, not a significant difference), but gave 26.48% on the test
+pages, so the threshold is the most sensitive setting of the front end.
 
 ### Real rescanned pages
 
