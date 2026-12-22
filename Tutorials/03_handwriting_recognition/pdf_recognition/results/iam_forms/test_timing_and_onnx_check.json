@@ -1,0 +1,10 @@
+{
+ "median_page_seconds": 0.525,
+ "mean_page_seconds": 0.5445419847328243,
+ "p95_page_seconds": 0.664,
+ "median_render_s": 0.147,
+ "median_segment_s": 0.317,
+ "median_recognise_s": 0.061,
+ "machine": "2-core virtual machine, Intel Xeon 2.30 GHz",
+ "onnx_vs_keras": "1346 of 1346 identical greedy decodings on 20 test forms; max abs probability difference 6.7e-06"
+}

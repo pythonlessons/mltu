@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # sibling modul
 
 from pdf_inference import load_pages, recognize_page
 from recognizer import WordRecognizer
-from segmentation import SegmenterConfig
+from segmentation import SegmenterConfig, segment
 
 PUNCT = re.compile(r"\s+([.,;:!?)\]}]|'(?:s|t|d|ll|re|ve|m)\b)")
 
@@ -56,13 +56,19 @@ def edits(a, b) -> int:
     return prev[-1]
 
 
+LINE_BOXES = {}     # IAM line id -> (x0, y0, x1, y1) in scan pixels, filled by read_iam
+
+
 def read_iam(ascii_dir: str):
     lines, words = {}, {}
+    LINE_BOXES.clear()
     for l in open(os.path.join(ascii_dir, "lines.txt"), encoding="utf-8"):
         if l.startswith("#") or not l.strip():
             continue
         s = l.rstrip("\n").split(" ")
         lines[s[0]] = s[-1].replace("|", " ")
+        x, y, w, h = map(int, s[4:8])
+        LINE_BOXES[s[0]] = (x, y, x + w, y + h)
     for l in open(os.path.join(ascii_dir, "words.txt"), encoding="utf-8"):
         if l.startswith("#") or not l.strip():
             continue
@@ -138,6 +144,67 @@ def make_pdf(img: np.ndarray, path: str, dpi: int, quality: int) -> None:
     Image.fromarray(img).save(path, resolution=dpi, quality=quality)
 
 
+def page_from_lines(gray, boxes, rec, cfg):
+    """Recognise a page whose text lines are given as boxes (render pixels): words are segmented and read
+    inside each box, and the lines are kept in the given order."""
+    lcfg = SegmenterConfig(**{**cfg.__dict__, "rule_band": False, "deskew": False})
+    out, t_seg, t_rec = [], 0.0, 0.0
+    h, w = gray.shape
+    for (x0, y0, x1, y1) in boxes:
+        x0, y0, x1, y1 = max(0, int(x0)), max(0, int(y0)), min(w, int(x1)), min(h, int(y1))
+        if x1 - x0 < 4 or y1 - y0 < 4:
+            continue
+        crop = gray[y0:y1, x0:x1]
+        # the segmenter drops components that touch the image border or are taller than a quarter of the
+        # image (page-scale rules), so the line is placed on a white canvas with room around it
+        ch, cw = crop.shape; my, mx = 3 * ch, ch
+        canvas = np.full((ch + 2 * my, cw + 2 * mx), 255, dtype=gray.dtype); canvas[my:my + ch, mx:mx + cw] = crop
+        t = time.time(); ws = segment(canvas, lcfg); t_seg += time.time() - t
+        t = time.time(); res = rec([v.image for v in ws]) if ws else []; t_rec += time.time() - t
+        ox, oy = x0 - mx, y0 - my
+        line = sorted(([v.line, v.box[0], txt, (v.box[0] + ox, v.box[1] + oy, v.box[2] + ox, v.box[3] + oy)]
+                       for v, (txt, _) in zip(ws, res)), key=lambda q: (q[0], q[1]))
+        out.append([dict(text=q[2], box=list(q[3])) for q in line])
+    text = "\n".join(" ".join(d["text"] for d in l if d["text"]) for l in out)
+    return dict(text=text, lines=out), t_seg, t_rec
+
+
+def segmented_page(gray, rec, cfg):
+    """recognize_page with the segmentation and recognition times measured separately."""
+    t = time.time(); ws = segment(gray, cfg); t_seg = time.time() - t
+    t = time.time(); res = rec([v.image for v in ws]) if ws else []; t_rec = time.time() - t
+    lines_ = {}
+    for v, (txt, conf) in zip(ws, res):
+        lines_.setdefault(v.line, []).append(dict(text=txt, box=list(v.box)))
+    ordered = [sorted(l, key=lambda d: d["box"][0]) for _, l in sorted(lines_.items())]
+    text = "\n".join(" ".join(d["text"] for d in l if d["text"]) for l in ordered)
+    return dict(text=text, lines=ordered), t_seg, t_rec
+
+
+def line_scores(form, lines, page_words):
+    """Line-level CER: each detected word goes to the IAM line whose box overlaps its vertical extent most;
+    a line's output is its words from left to right. Returns edits, reference characters, missed lines, lines,
+    and words that fell on no IAM line."""
+    ids = sorted(l for l in lines if l.startswith(form + "-"))
+    got = {l: [] for l in ids}; stray = 0
+    for (x0, y0, x1, y1), txt in page_words:
+        best, ov = None, 0
+        for l in ids:
+            b = LINE_BOXES[l]
+            o = min(y1, b[3]) - max(y0, b[1])
+            if o > ov and min(x1, b[2]) > max(x0, b[0]):
+                best, ov = l, o
+        if best is None:
+            stray += 1
+        else:
+            got[best].append((x0, txt))
+    ce = cn = missed = 0
+    for l in ids:
+        ref = normalise(lines[l]); hyp = normalise(" ".join(t for _, t in sorted(got[l])))
+        ce += edits(ref, hyp); cn += len(ref); missed += not got[l]
+    return ce, cn, missed, len(ids), stray
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--forms", required=True, help="folder holding the IAM form images (any depth)")
@@ -159,6 +226,9 @@ def main():
     p.add_argument("--degrade", default="none", help="KIND=VALUE: rotate=2, noise=15, background=0.6, blur=1.5")
     p.add_argument("--scanned", help="real scans instead of simulated PDFs: a folder of <form id>.pdf files, "
                                      "or one multi-page PDF together with --order")
+    p.add_argument("--line-source", default="segment",
+                   help="where text lines come from: segment (the pipeline), iam (IAM's line boxes), or a folder of "
+                        "<form>.json files with a 'lines' list of [x0, y0, x1, y1] boxes in pixels of the 300-dpi render")
     p.add_argument("--order", help="text file with one form id per page of the --scanned PDF")
     a = p.parse_args()
 
@@ -189,7 +259,7 @@ def main():
     cfg = SegmenterConfig(rule_band=True, gap_factor=a.gap_factor, adaptive_gaps=a.adaptive_gaps,
                           gap_min=a.gap_min, gap_max=a.gap_max, deskew=a.deskew, max_skew=a.max_skew)
     os.makedirs(a.out, exist_ok=True)
-    tot = dict(ce=0, cn=0, we=0, wn=0, oce=0, ocn=0, owe=0, own=0, tp=0, np=0, ng=0)
+    tot = dict(ce=0, cn=0, we=0, wn=0, oce=0, ocn=0, owe=0, own=0, tp=0, np=0, ng=0, lce=0, lcn=0, miss=0, nl=0, stray=0)
     rows, t0 = [], time.time()
     with tempfile.TemporaryDirectory() as tmp:
         for k, form in enumerate(forms):
@@ -204,9 +274,18 @@ def main():
                 make_pdf(img, pdf, a.pdf_dpi, a.jpeg_quality)
                 t_page = time.time()
                 gray = next(load_pages(pdf, 300))
+            t_render = time.time() - t_page
             sy, sx = scan.shape[0] / gray.shape[0], scan.shape[1] / gray.shape[1]   # PDF render -> scan pixels
 
-            page = recognize_page(gray, rec, cfg)
+            if a.line_source == "segment":
+                page, t_seg, t_rec = segmented_page(gray, rec, cfg)
+            elif a.line_source == "iam":
+                lb = [LINE_BOXES[l] for l in sorted(lines) if l.startswith(form + "-")]
+                page, t_seg, t_rec = page_from_lines(gray, [(x0 / sx, y0 / sy, x1 / sx, y1 / sy) for x0, y0, x1, y1 in lb], rec, cfg)
+            else:
+                with open(os.path.join(a.line_source, form + ".json"), encoding="utf-8") as f:
+                    lb = json.load(f)["lines"]
+                page, t_seg, t_rec = page_from_lines(gray, lb, rec, cfg)
             t_page = time.time() - t_page
             ref = normalise("\n".join(lines[l] for l in sorted(lines) if l.startswith(form + "-")))
             hyp = normalise(page["text"])
@@ -225,6 +304,11 @@ def main():
                     rb.append((int(c[:, 0].min()), int(c[:, 1].min()), int(c[:, 0].max()), int(c[:, 1].max())))
                 gboxes = rb
             tp = match(pred, gboxes) if geometry_kept else 0
+            if geometry_kept and not angle:
+                lce, lcn, miss, nl, stray = line_scores(form, lines, [(b, d["text"]) for b, d in
+                                                                     zip(pred, [d for line in page["lines"] for d in line])])
+            else:
+                lce = lcn = miss = nl = stray = 0
 
             ok = [w for w in gold if w["seg"] == "ok" and w["text"]]          # oracle: IAM's own word boxes
             crops = [scan[y0:y1, x0:x1] for (x0, y0, x1, y1) in (w["box"] for w in ok)]
@@ -234,12 +318,17 @@ def main():
             owe = sum(w["text"] != o[0] for w, o in zip(ok, outs))
 
             for key, v in dict(ce=ce, cn=len(ref), we=we, wn=len(ref.split()), oce=oce, ocn=ocn, owe=owe,
-                               own=len(ok), tp=tp, np=len(pred), ng=len(gold)).items():
+                               own=len(ok), tp=tp, np=len(pred), ng=len(gold), lce=lce, lcn=lcn, miss=miss, nl=nl,
+                               stray=stray).items():
                 tot[key] += v
             rows.append(dict(form=form, ref_chars=len(ref), cer=round(100 * ce / max(1, len(ref)), 2),
                              wer=round(100 * we / max(1, len(ref.split())), 2), detected=len(pred), gold=len(gold),
                              matched=tp, oracle_cer=round(100 * oce / max(1, ocn), 2),
-                             char_edits=ce, words=len(ref.split()), word_edits=we, seconds=round(t_page, 3)))
+                             char_edits=ce, words=len(ref.split()), word_edits=we, seconds=round(t_page, 3),
+                             render_s=round(t_render, 3), segment_s=round(t_seg, 3), recognise_s=round(t_rec, 3),
+                             line_edits=lce, line_chars=lcn, missed_lines=miss, lines=nl, stray_words=stray))
+            with open(os.path.join(a.out, form + ".json"), "w", encoding="utf-8") as f:
+                json.dump(dict(form=form, size=[int(gray.shape[1]), int(gray.shape[0])], lines=page["lines"]), f)
             with open(os.path.join(a.out, form + ".txt"), "w", encoding="utf-8") as f:
                 f.write("REFERENCE\n" + ref + "\n\nRECOGNISED\n" + hyp + "\n")
             if (k + 1) % 10 == 0:
@@ -254,7 +343,16 @@ def main():
         box_recall=100 * tot["tp"] / max(1, tot["ng"]) if geometry_kept else None,
         degrade=a.degrade, scanned=bool(a.scanned), pdf_dpi=a.pdf_dpi, jpeg_quality=a.jpeg_quality, deskew=a.deskew,
         reference_chars=tot["cn"], reference_words=tot["wn"], seconds=round(time.time() - t0, 1),
-        median_page_seconds=float(np.median([r["seconds"] for r in rows])), max_skew=a.max_skew, seed_offset=a.seed_offset)
+        median_page_seconds=float(np.median([r["seconds"] for r in rows])), max_skew=a.max_skew, seed_offset=a.seed_offset,
+        mean_page_seconds=float(np.mean([r["seconds"] for r in rows])),
+        p95_page_seconds=float(np.percentile([r["seconds"] for r in rows], 95)),
+        median_render_s=float(np.median([r["render_s"] for r in rows])),
+        median_segment_s=float(np.median([r["segment_s"] for r in rows])),
+        median_recognise_s=float(np.median([r["recognise_s"] for r in rows])),
+        line_source=a.line_source,
+        line_cer=100 * tot["lce"] / tot["lcn"] if tot["lcn"] else None,
+        missed_lines=100 * tot["miss"] / tot["nl"] if tot["nl"] else None,
+        stray_words=tot["stray"])
     with open(os.path.join(a.out, "pages.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     with open(os.path.join(a.out, "summary.json"), "w", encoding="utf-8") as f:

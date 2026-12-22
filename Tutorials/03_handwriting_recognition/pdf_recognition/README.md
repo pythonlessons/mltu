@@ -71,6 +71,23 @@ in page CER. Only blur changed page CER significantly (+0.56 points, 95% interva
 of 6° and 10° broke the pipeline with a ±5° deskew search (page CER 121–133%) and were fully corrected
 with `--max-skew 15` (24.32% and 24.44%).
 
+### Baselines on the same 131 test pages
+
+`results/iam_forms/test_baselines.csv`: our word segmentation and recogniser inside IAM's own line boxes
+(`--line-source iam`, 25.28% page CER) and inside the lines found by Kraken's learned segmenter
+(`kraken_lines.py`, then `--line-source <folder>`, 24.96%) did no better than the pipeline's own line finding
+(24.30%), and Tesseract 5.3.4 (`tesseract_baseline.py`) reached 47.02%. Line finding is therefore not where
+the pipeline loses accuracy; word segmentation within lines and the recogniser are. The pipeline missed no
+IAM line; line-level CER was 24.64%.
+
+`results/iam_forms/val_all_gap_grid.csv`: word-gap thresholds 0.30-0.60 on all 138 validation forms; 0.40,
+the value used for the test pages, gave the lowest page CER (23.19%).
+
+`check_onnx.py` confirms that the exported ONNX model gives the same greedy output as the Keras model
+(1,346 of 1,346 word images; `results/iam_forms/test_timing_and_onnx_check.json`, which also holds the
+processing time per page and per step). `results/word_lists/` holds the IAM word identifiers of the three
+subsets of the writer-independent partition and of the 21,706 words found by the original training script.
+
 ### Checks on validation forms
 
 `results/iam_forms/val30_tuning.csv`: the word-gap threshold and deskewing re-checked on 30 forms of the

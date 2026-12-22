@@ -1,0 +1,5 @@
+baseline,page_cer,page_wer,box_precision,box_recall,line_cer,missed_lines_pct,delta_cer,delta_lo,delta_hi
+full pipeline (own line finding),24.3,62.99,79.3,64.9,24.64,0.0,0.0,0.0,0.0
+IAM line boxes + own word segmentation,25.28,63.29,78.8,64.2,25.45,0.0,0.98,0.29,1.75
+Kraken 7.3 lines (blla.mlmodel) + own word segmentation,24.96,62.52,79.2,64.2,25.27,0.09,0.67,-0.01,1.38
+"Tesseract 5.3.4, eng, psm 6, ruled band",47.02,88.08,,,,,22.73,20.22,25.23
