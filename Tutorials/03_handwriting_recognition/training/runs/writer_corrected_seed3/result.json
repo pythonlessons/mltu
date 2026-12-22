@@ -1,0 +1,46 @@
+{
+ "settings": {
+  "config": "corrected",
+  "seed": 3,
+  "split": "writer",
+  "max_epochs": 1000,
+  "smoke": false,
+  "chars": 78,
+  "words": {
+   "train": 46956,
+   "val": 13512,
+   "test": 13753
+  },
+  "layout": "pool",
+  "kernel": 3
+ },
+ "evaluated_on": "test",
+ "scores": {
+  "cer": 10.516841883533445,
+  "wer": 25.834363411619282,
+  "cer_word_mean": 10.710008902574373
+ },
+ "validation": {
+  "cer": 9.084178052005289,
+  "wer": 23.48283007696862,
+  "cer_word_mean": 8.981459900000145
+ },
+ "best_epoch": 84,
+ "epochs": 104,
+ "hours": 5.59,
+ "parameters": 549455,
+ "shared_writers": {
+  "train/val": 0,
+  "train/test": 0,
+  "val/test": 0
+ },
+ "unreadable_images": 2,
+ "versions": {
+  "python": "3.12.3",
+  "tensorflow": "2.22.0",
+  "keras": "3.16.0",
+  "gpu": [
+   "NVIDIA GeForce RTX 3090"
+  ]
+ }
+}

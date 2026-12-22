@@ -1,0 +1,167 @@
+  read 20,000 of 96,456 images (6 s)
+  read 40,000 of 96,456 images (13 s)
+  read 60,000 of 96,456 images (19 s)
+  read 80,000 of 96,456 images (25 s)
+Words usable: 96,454; marked faulty in IAM: 18,864; missing or unreadable images: 2 ['a01-117-05-02', 'r06-022-03-05']
+Alphabet: 78 characters; longest word: 21
+Split: writer
+  train: 46,956 words, 283 writers
+  val: 13,512 words, 89 writers
+  test: 13,753 words, 128 writers
+  writers shared between sets: {'train/val': 0, 'train/test': 0, 'val/test': 0}
+GPU: [PhysicalDevice(name='/physical_device:GPU:0', device_type='GPU')]
+/workspace/HTR/env/lib/python3.12/site-packages/keras/src/layers/activations/leaky_relu.py:41: UserWarning: Argument `alpha` is deprecated. Use `negative_slope` instead.
+  warnings.warn(
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1797882547.630034    5044 meta_optimizer.cc:996] layout failed: INVALID_ARGUMENT: Size of values 0 does not match size of permutation 4 @ fanin shape infunctional/dropout/stateless_dropout/SelectV2-2-TransposeNHWCToNCHW-LayoutOptimizer
+writer_tutorial_seed7 epoch 1: loss 14.442, validation CER 87.91%, WER 94.70%, best CER 87.91% (epoch 1), 233 s
+writer_tutorial_seed7 epoch 2: loss 11.395, validation CER 71.31%, WER 79.68%, best CER 71.31% (epoch 2), 212 s
+writer_tutorial_seed7 epoch 3: loss 9.896, validation CER 61.86%, WER 76.69%, best CER 61.86% (epoch 3), 210 s
+writer_tutorial_seed7 epoch 4: loss 8.809, validation CER 53.17%, WER 71.54%, best CER 53.17% (epoch 4), 211 s
+writer_tutorial_seed7 epoch 5: loss 7.856, validation CER 46.98%, WER 66.81%, best CER 46.98% (epoch 5), 211 s
+writer_tutorial_seed7 epoch 6: loss 7.049, validation CER 38.82%, WER 61.14%, best CER 38.82% (epoch 6), 210 s
+writer_tutorial_seed7 epoch 7: loss 6.351, validation CER 32.66%, WER 56.46%, best CER 32.66% (epoch 7), 210 s
+writer_tutorial_seed7 epoch 8: loss 5.755, validation CER 31.09%, WER 55.53%, best CER 31.09% (epoch 8), 208 s
+writer_tutorial_seed7 epoch 9: loss 5.293, validation CER 25.34%, WER 48.70%, best CER 25.34% (epoch 9), 210 s
+writer_tutorial_seed7 epoch 10: loss 4.929, validation CER 31.30%, WER 56.60%, best CER 25.34% (epoch 9), 211 s
+writer_tutorial_seed7 epoch 11: loss 4.624, validation CER 22.71%, WER 46.30%, best CER 22.71% (epoch 11), 210 s
+writer_tutorial_seed7 epoch 12: loss 4.396, validation CER 21.66%, WER 45.16%, best CER 21.66% (epoch 12), 210 s
+writer_tutorial_seed7 epoch 13: loss 4.201, validation CER 21.70%, WER 45.79%, best CER 21.66% (epoch 12), 212 s
+writer_tutorial_seed7 epoch 14: loss 4.083, validation CER 19.21%, WER 41.29%, best CER 19.21% (epoch 14), 212 s
+writer_tutorial_seed7 epoch 15: loss 3.879, validation CER 41.27%, WER 65.96%, best CER 19.21% (epoch 14), 212 s
+writer_tutorial_seed7 epoch 16: loss 3.729, validation CER 17.87%, WER 39.25%, best CER 17.87% (epoch 16), 211 s
+writer_tutorial_seed7 epoch 17: loss 3.637, validation CER 17.21%, WER 38.40%, best CER 17.21% (epoch 17), 211 s
+writer_tutorial_seed7 epoch 18: loss 3.559, validation CER 19.06%, WER 41.79%, best CER 17.21% (epoch 17), 211 s
+writer_tutorial_seed7 epoch 19: loss 3.498, validation CER 17.82%, WER 39.28%, best CER 17.21% (epoch 17), 211 s
+writer_tutorial_seed7 epoch 20: loss 3.369, validation CER 16.32%, WER 36.40%, best CER 16.32% (epoch 20), 215 s
+writer_tutorial_seed7 epoch 21: loss 3.253, validation CER 15.79%, WER 35.85%, best CER 15.79% (epoch 21), 212 s
+writer_tutorial_seed7 epoch 22: loss 3.163, validation CER 41.82%, WER 71.60%, best CER 15.79% (epoch 21), 211 s
+writer_tutorial_seed7 epoch 23: loss 3.081, validation CER 14.94%, WER 34.69%, best CER 14.94% (epoch 23), 213 s
+writer_tutorial_seed7 epoch 24: loss 3.004, validation CER 16.41%, WER 37.39%, best CER 14.94% (epoch 23), 213 s
+writer_tutorial_seed7 epoch 25: loss 2.941, validation CER 15.73%, WER 36.40%, best CER 14.94% (epoch 23), 211 s
+writer_tutorial_seed7 epoch 26: loss 2.870, validation CER 14.38%, WER 33.76%, best CER 14.38% (epoch 26), 211 s
+writer_tutorial_seed7 epoch 27: loss 2.808, validation CER 14.85%, WER 34.51%, best CER 14.38% (epoch 26), 212 s
+writer_tutorial_seed7 epoch 28: loss 2.770, validation CER 13.56%, WER 31.96%, best CER 13.56% (epoch 28), 210 s
+writer_tutorial_seed7 epoch 29: loss 2.693, validation CER 13.76%, WER 32.47%, best CER 13.56% (epoch 28), 214 s
+writer_tutorial_seed7 epoch 30: loss 2.661, validation CER 13.56%, WER 32.28%, best CER 13.56% (epoch 28), 210 s
+writer_tutorial_seed7 epoch 31: loss 2.629, validation CER 15.30%, WER 35.49%, best CER 13.56% (epoch 28), 212 s
+writer_tutorial_seed7 epoch 32: loss 2.588, validation CER 13.15%, WER 31.43%, best CER 13.15% (epoch 32), 210 s
+writer_tutorial_seed7 epoch 33: loss 2.528, validation CER 12.98%, WER 30.43%, best CER 12.98% (epoch 33), 209 s
+writer_tutorial_seed7 epoch 34: loss 2.509, validation CER 13.39%, WER 31.88%, best CER 12.98% (epoch 33), 212 s
+writer_tutorial_seed7 epoch 35: loss 2.473, validation CER 13.34%, WER 31.46%, best CER 12.98% (epoch 33), 210 s
+writer_tutorial_seed7 epoch 36: loss 2.415, validation CER 12.53%, WER 29.96%, best CER 12.53% (epoch 36), 212 s
+writer_tutorial_seed7 epoch 37: loss 2.402, validation CER 12.44%, WER 30.08%, best CER 12.44% (epoch 37), 213 s
+writer_tutorial_seed7 epoch 38: loss 2.362, validation CER 13.52%, WER 32.09%, best CER 12.44% (epoch 37), 213 s
+writer_tutorial_seed7 epoch 39: loss 2.341, validation CER 12.26%, WER 29.48%, best CER 12.26% (epoch 39), 211 s
+writer_tutorial_seed7 epoch 40: loss 2.315, validation CER 14.41%, WER 33.62%, best CER 12.26% (epoch 39), 212 s
+writer_tutorial_seed7 epoch 41: loss 2.294, validation CER 12.19%, WER 29.41%, best CER 12.19% (epoch 41), 212 s
+writer_tutorial_seed7 epoch 42: loss 2.263, validation CER 12.49%, WER 29.91%, best CER 12.19% (epoch 41), 213 s
+writer_tutorial_seed7 epoch 43: loss 2.227, validation CER 11.81%, WER 28.87%, best CER 11.81% (epoch 43), 210 s
+writer_tutorial_seed7 epoch 44: loss 2.212, validation CER 13.49%, WER 31.85%, best CER 11.81% (epoch 43), 210 s
+writer_tutorial_seed7 epoch 45: loss 2.210, validation CER 11.68%, WER 28.39%, best CER 11.68% (epoch 45), 213 s
+writer_tutorial_seed7 epoch 46: loss 2.161, validation CER 12.44%, WER 30.07%, best CER 11.68% (epoch 45), 210 s
+writer_tutorial_seed7 epoch 47: loss 2.161, validation CER 11.43%, WER 28.09%, best CER 11.43% (epoch 47), 211 s
+writer_tutorial_seed7 epoch 48: loss 2.127, validation CER 11.90%, WER 28.66%, best CER 11.43% (epoch 47), 213 s
+writer_tutorial_seed7 epoch 49: loss 2.105, validation CER 15.09%, WER 34.95%, best CER 11.43% (epoch 47), 212 s
+writer_tutorial_seed7 epoch 50: loss 2.100, validation CER 11.90%, WER 28.83%, best CER 11.43% (epoch 47), 212 s
+writer_tutorial_seed7 epoch 51: loss 2.078, validation CER 11.81%, WER 28.63%, best CER 11.43% (epoch 47), 213 s
+writer_tutorial_seed7 epoch 52: loss 2.055, validation CER 11.59%, WER 28.12%, best CER 11.43% (epoch 47), 212 s
+writer_tutorial_seed7 epoch 53: loss 2.038, validation CER 11.41%, WER 28.17%, best CER 11.41% (epoch 53), 212 s
+writer_tutorial_seed7 epoch 54: loss 2.010, validation CER 11.31%, WER 27.51%, best CER 11.31% (epoch 54), 212 s
+writer_tutorial_seed7 epoch 55: loss 1.987, validation CER 48.13%, WER 75.24%, best CER 11.31% (epoch 54), 211 s
+writer_tutorial_seed7 epoch 56: loss 1.991, validation CER 11.48%, WER 27.93%, best CER 11.31% (epoch 54), 210 s
+writer_tutorial_seed7 epoch 57: loss 1.962, validation CER 12.76%, WER 30.40%, best CER 11.31% (epoch 54), 212 s
+writer_tutorial_seed7 epoch 58: loss 1.952, validation CER 11.15%, WER 27.27%, best CER 11.15% (epoch 58), 210 s
+writer_tutorial_seed7 epoch 59: loss 1.934, validation CER 11.17%, WER 27.43%, best CER 11.15% (epoch 58), 208 s
+writer_tutorial_seed7 epoch 60: loss 1.915, validation CER 24.20%, WER 46.94%, best CER 11.15% (epoch 58), 211 s
+writer_tutorial_seed7 epoch 61: loss 1.909, validation CER 11.53%, WER 27.69%, best CER 11.15% (epoch 58), 209 s
+writer_tutorial_seed7 epoch 62: loss 1.907, validation CER 11.44%, WER 27.78%, best CER 11.15% (epoch 58), 212 s
+writer_tutorial_seed7 epoch 63: loss 1.887, validation CER 11.16%, WER 26.84%, best CER 11.15% (epoch 58), 212 s
+writer_tutorial_seed7 epoch 64: loss 1.877, validation CER 17.84%, WER 39.65%, best CER 11.15% (epoch 58), 212 s
+writer_tutorial_seed7 epoch 65: loss 1.879, validation CER 11.11%, WER 27.06%, best CER 11.11% (epoch 65), 212 s
+writer_tutorial_seed7 epoch 66: loss 1.858, validation CER 11.34%, WER 27.58%, best CER 11.11% (epoch 65), 211 s
+writer_tutorial_seed7 epoch 67: loss 1.823, validation CER 10.81%, WER 26.75%, best CER 10.81% (epoch 67), 211 s
+writer_tutorial_seed7 epoch 68: loss 1.817, validation CER 10.98%, WER 26.99%, best CER 10.81% (epoch 67), 210 s
+writer_tutorial_seed7 epoch 69: loss 1.824, validation CER 18.58%, WER 40.35%, best CER 10.81% (epoch 67), 210 s
+writer_tutorial_seed7 epoch 70: loss 1.801, validation CER 15.33%, WER 35.31%, best CER 10.81% (epoch 67), 211 s
+writer_tutorial_seed7 epoch 71: loss 1.797, validation CER 11.38%, WER 27.69%, best CER 10.81% (epoch 67), 213 s
+writer_tutorial_seed7 epoch 72: loss 1.786, validation CER 12.11%, WER 29.06%, best CER 10.81% (epoch 67), 212 s
+writer_tutorial_seed7 epoch 73: loss 1.772, validation CER 15.38%, WER 34.84%, best CER 10.81% (epoch 67), 211 s
+writer_tutorial_seed7 epoch 74: loss 1.773, validation CER 10.71%, WER 26.26%, best CER 10.71% (epoch 74), 212 s
+writer_tutorial_seed7 epoch 75: loss 1.763, validation CER 10.67%, WER 26.30%, best CER 10.67% (epoch 75), 211 s
+writer_tutorial_seed7 epoch 76: loss 1.754, validation CER 11.72%, WER 28.17%, best CER 10.67% (epoch 75), 211 s
+writer_tutorial_seed7 epoch 77: loss 1.753, validation CER 11.15%, WER 27.14%, best CER 10.67% (epoch 75), 212 s
+writer_tutorial_seed7 epoch 78: loss 1.725, validation CER 11.03%, WER 27.08%, best CER 10.67% (epoch 75), 213 s
+writer_tutorial_seed7 epoch 79: loss 1.704, validation CER 10.80%, WER 26.69%, best CER 10.67% (epoch 75), 213 s
+writer_tutorial_seed7 epoch 80: loss 1.704, validation CER 10.33%, WER 25.61%, best CER 10.33% (epoch 80), 212 s
+writer_tutorial_seed7 epoch 81: loss 1.702, validation CER 10.59%, WER 25.70%, best CER 10.33% (epoch 80), 210 s
+writer_tutorial_seed7 epoch 82: loss 1.685, validation CER 11.01%, WER 26.88%, best CER 10.33% (epoch 80), 211 s
+writer_tutorial_seed7 epoch 83: loss 1.680, validation CER 10.88%, WER 26.38%, best CER 10.33% (epoch 80), 213 s
+writer_tutorial_seed7 epoch 84: loss 1.685, validation CER 11.92%, WER 28.66%, best CER 10.33% (epoch 80), 211 s
+writer_tutorial_seed7 epoch 85: loss 1.664, validation CER 15.91%, WER 35.04%, best CER 10.33% (epoch 80), 211 s
+writer_tutorial_seed7 epoch 86: loss 1.651, validation CER 10.64%, WER 25.81%, best CER 10.33% (epoch 80), 210 s
+writer_tutorial_seed7 epoch 87: loss 1.656, validation CER 10.66%, WER 26.24%, best CER 10.33% (epoch 80), 211 s
+writer_tutorial_seed7 epoch 88: loss 1.632, validation CER 10.71%, WER 26.39%, best CER 10.33% (epoch 80), 207 s
+writer_tutorial_seed7 epoch 89: loss 1.616, validation CER 11.48%, WER 28.17%, best CER 10.33% (epoch 80), 210 s
+writer_tutorial_seed7 epoch 90: loss 1.622, validation CER 10.41%, WER 25.60%, best CER 10.33% (epoch 80), 208 s
+writer_tutorial_seed7 epoch 91: loss 1.598, validation CER 22.06%, WER 46.25%, best CER 10.33% (epoch 80), 210 s
+writer_tutorial_seed7 epoch 92: loss 1.549, validation CER 11.30%, WER 27.55%, best CER 10.33% (epoch 80), 208 s
+writer_tutorial_seed7 epoch 93: loss 1.553, validation CER 9.95%, WER 24.92%, best CER 9.95% (epoch 93), 232 s
+writer_tutorial_seed7 epoch 94: loss 1.557, validation CER 10.35%, WER 25.74%, best CER 9.95% (epoch 93), 235 s
+writer_tutorial_seed7 epoch 95: loss 1.546, validation CER 10.62%, WER 25.95%, best CER 9.95% (epoch 93), 229 s
+writer_tutorial_seed7 epoch 96: loss 1.537, validation CER 10.33%, WER 25.48%, best CER 9.95% (epoch 93), 230 s
+writer_tutorial_seed7 epoch 97: loss 1.528, validation CER 10.43%, WER 25.72%, best CER 9.95% (epoch 93), 230 s
+writer_tutorial_seed7 epoch 98: loss 1.521, validation CER 10.56%, WER 25.59%, best CER 9.95% (epoch 93), 234 s
+writer_tutorial_seed7 epoch 99: loss 1.510, validation CER 10.49%, WER 25.78%, best CER 9.95% (epoch 93), 232 s
+writer_tutorial_seed7 epoch 100: loss 1.514, validation CER 11.39%, WER 28.09%, best CER 9.95% (epoch 93), 225 s
+writer_tutorial_seed7 epoch 101: loss 1.501, validation CER 11.46%, WER 27.92%, best CER 9.95% (epoch 93), 228 s
+writer_tutorial_seed7 epoch 102: loss 1.494, validation CER 10.81%, WER 25.98%, best CER 9.95% (epoch 93), 222 s
+writer_tutorial_seed7 epoch 103: loss 1.503, validation CER 10.16%, WER 25.27%, best CER 9.95% (epoch 93), 229 s
+writer_tutorial_seed7 epoch 104: loss 1.449, validation CER 10.56%, WER 25.56%, best CER 9.95% (epoch 93), 230 s
+writer_tutorial_seed7 epoch 105: loss 1.441, validation CER 10.30%, WER 25.04%, best CER 9.95% (epoch 93), 227 s
+writer_tutorial_seed7 epoch 106: loss 1.437, validation CER 10.03%, WER 24.84%, best CER 9.95% (epoch 93), 226 s
+writer_tutorial_seed7 epoch 107: loss 1.437, validation CER 10.18%, WER 24.96%, best CER 9.95% (epoch 93), 224 s
+writer_tutorial_seed7 epoch 108: loss 1.435, validation CER 10.29%, WER 25.02%, best CER 9.95% (epoch 93), 227 s
+writer_tutorial_seed7 epoch 109: loss 1.414, validation CER 10.01%, WER 24.66%, best CER 9.95% (epoch 93), 225 s
+writer_tutorial_seed7 epoch 110: loss 1.418, validation CER 10.17%, WER 24.95%, best CER 9.95% (epoch 93), 223 s
+writer_tutorial_seed7 epoch 111: loss 1.408, validation CER 10.08%, WER 24.87%, best CER 9.95% (epoch 93), 224 s
+writer_tutorial_seed7 epoch 112: loss 1.401, validation CER 10.71%, WER 25.81%, best CER 9.95% (epoch 93), 223 s
+writer_tutorial_seed7 epoch 113: loss 1.402, validation CER 9.88%, WER 24.37%, best CER 9.88% (epoch 113), 227 s
+writer_tutorial_seed7 epoch 114: loss 1.410, validation CER 9.90%, WER 24.55%, best CER 9.88% (epoch 113), 227 s
+writer_tutorial_seed7 epoch 115: loss 1.398, validation CER 9.76%, WER 24.38%, best CER 9.76% (epoch 115), 227 s
+writer_tutorial_seed7 epoch 116: loss 1.377, validation CER 10.15%, WER 24.92%, best CER 9.76% (epoch 115), 228 s
+writer_tutorial_seed7 epoch 117: loss 1.385, validation CER 9.78%, WER 24.24%, best CER 9.76% (epoch 115), 225 s
+writer_tutorial_seed7 epoch 118: loss 1.366, validation CER 10.01%, WER 24.74%, best CER 9.76% (epoch 115), 223 s
+writer_tutorial_seed7 epoch 119: loss 1.368, validation CER 9.83%, WER 24.26%, best CER 9.76% (epoch 115), 225 s
+writer_tutorial_seed7 epoch 120: loss 1.355, validation CER 9.88%, WER 24.42%, best CER 9.76% (epoch 115), 230 s
+writer_tutorial_seed7 epoch 121: loss 1.352, validation CER 10.08%, WER 24.93%, best CER 9.76% (epoch 115), 227 s
+writer_tutorial_seed7 epoch 122: loss 1.365, validation CER 10.34%, WER 25.09%, best CER 9.76% (epoch 115), 227 s
+writer_tutorial_seed7 epoch 123: loss 1.348, validation CER 9.98%, WER 24.67%, best CER 9.76% (epoch 115), 225 s
+writer_tutorial_seed7 epoch 124: loss 1.345, validation CER 9.95%, WER 24.44%, best CER 9.76% (epoch 115), 228 s
+writer_tutorial_seed7 epoch 125: loss 1.345, validation CER 9.62%, WER 23.89%, best CER 9.62% (epoch 125), 225 s
+writer_tutorial_seed7 epoch 126: loss 1.337, validation CER 9.89%, WER 24.49%, best CER 9.62% (epoch 125), 227 s
+writer_tutorial_seed7 epoch 127: loss 1.328, validation CER 10.16%, WER 24.84%, best CER 9.62% (epoch 125), 228 s
+writer_tutorial_seed7 epoch 128: loss 1.331, validation CER 10.05%, WER 24.64%, best CER 9.62% (epoch 125), 225 s
+writer_tutorial_seed7 epoch 129: loss 1.327, validation CER 10.09%, WER 24.87%, best CER 9.62% (epoch 125), 217 s
+writer_tutorial_seed7 epoch 130: loss 1.329, validation CER 19.03%, WER 40.28%, best CER 9.62% (epoch 125), 234 s
+writer_tutorial_seed7 epoch 131: loss 1.322, validation CER 17.91%, WER 39.74%, best CER 9.62% (epoch 125), 231 s
+writer_tutorial_seed7 epoch 132: loss 1.310, validation CER 9.89%, WER 24.52%, best CER 9.62% (epoch 125), 233 s
+writer_tutorial_seed7 epoch 133: loss 1.316, validation CER 9.72%, WER 24.08%, best CER 9.62% (epoch 125), 230 s
+writer_tutorial_seed7 epoch 134: loss 1.303, validation CER 9.84%, WER 24.29%, best CER 9.62% (epoch 125), 229 s
+writer_tutorial_seed7 epoch 135: loss 1.305, validation CER 10.03%, WER 24.65%, best CER 9.62% (epoch 125), 233 s
+writer_tutorial_seed7 epoch 136: loss 1.282, validation CER 9.84%, WER 24.46%, best CER 9.62% (epoch 125), 231 s
+writer_tutorial_seed7 epoch 137: loss 1.263, validation CER 9.84%, WER 24.30%, best CER 9.62% (epoch 125), 234 s
+writer_tutorial_seed7 epoch 138: loss 1.254, validation CER 9.77%, WER 24.16%, best CER 9.62% (epoch 125), 236 s
+writer_tutorial_seed7 epoch 139: loss 1.273, validation CER 9.99%, WER 24.63%, best CER 9.62% (epoch 125), 239 s
+writer_tutorial_seed7 epoch 140: loss 1.252, validation CER 9.81%, WER 24.35%, best CER 9.62% (epoch 125), 236 s
+writer_tutorial_seed7 epoch 141: loss 1.239, validation CER 9.78%, WER 24.18%, best CER 9.62% (epoch 125), 236 s
+writer_tutorial_seed7 epoch 142: loss 1.241, validation CER 10.71%, WER 25.79%, best CER 9.62% (epoch 125), 241 s
+writer_tutorial_seed7 epoch 143: loss 1.246, validation CER 9.63%, WER 23.91%, best CER 9.62% (epoch 125), 240 s
+writer_tutorial_seed7 epoch 144: loss 1.237, validation CER 9.72%, WER 24.13%, best CER 9.62% (epoch 125), 237 s
+writer_tutorial_seed7 epoch 145: loss 1.244, validation CER 9.63%, WER 23.93%, best CER 9.62% (epoch 125), 235 s
+writer_tutorial_seed7: finished, test {'cer': 10.683441527354896, 'wer': 24.91819966552752, 'cer_word_mean': 10.03942784346846}
+
+Mean ± standard deviation over runs
+Split   Model     Evaluated on  Runs  Parameters  CER, %        WER, %        CER as in tutorial (mean per word), %
+writer  column    test          3     549,455     10.83 ± 0.18  26.22 ± 0.54  10.86 ± 0.33                         
+writer  tutorial  test          2     549,455     10.39 ± 0.42  24.43 ± 0.68  9.78 ± 0.36                          

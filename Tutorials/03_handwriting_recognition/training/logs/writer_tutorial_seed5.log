@@ -1,0 +1,556 @@
+  read 20,000 of 96,456 images (6 s)
+  read 40,000 of 96,456 images (13 s)
+  read 60,000 of 96,456 images (19 s)
+  read 80,000 of 96,456 images (25 s)
+Words usable: 96,454; marked faulty in IAM: 18,864; missing or unreadable images: 2 ['a01-117-05-02', 'r06-022-03-05']
+Alphabet: 78 characters; longest word: 21
+Split: writer
+  train: 46,956 words, 283 writers
+  val: 13,512 words, 89 writers
+  test: 13,753 words, 128 writers
+  writers shared between sets: {'train/val': 0, 'train/test': 0, 'val/test': 0}
+GPU: [PhysicalDevice(name='/physical_device:GPU:0', device_type='GPU')]
+/workspace/HTR/env/lib/python3.12/site-packages/keras/src/layers/activations/leaky_relu.py:41: UserWarning: Argument `alpha` is deprecated. Use `negative_slope` instead.
+  warnings.warn(
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1797860816.785505    1855 meta_optimizer.cc:996] layout failed: INVALID_ARGUMENT: Size of values 0 does not match size of permutation 4 @ fanin shape infunctional/dropout/stateless_dropout/SelectV2-2-TransposeNHWCToNCHW-LayoutOptimizer
+E0000 00:00:1797861031.922006    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 4.00GiB (4294967296 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861031.922171    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 3.60GiB (3865470464 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861031.922276    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 3.24GiB (3478923264 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861031.922377    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 2.92GiB (3131030784 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861031.922478    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 2.62GiB (2817927680 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861031.922577    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 2.36GiB (2536134912 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861031.922677    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 2.12GiB (2282521344 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+W0000 00:00:1797861031.922685    1965 bfc_allocator.cc:470] Garbage collection: deallocate free memory regions (i.e., allocations) so that we can re-allocate a larger region to avoid OOM due to memory fragmentation. If you see this message frequently, you are running near the threshold of the available device memory and re-allocation may incur great performance overhead. You may try smaller batch sizes to observe the performance impact. Set TF_ENABLE_GPU_GARBAGE_COLLECTION=false if you'd like to disable this feature.
+E0000 00:00:1797861031.937260    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 4.00GiB (4294967296 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861031.937384    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 3.60GiB (3865470464 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861031.937494    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 3.24GiB (3478923264 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861031.937603    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 2.92GiB (3131030784 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861031.937711    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 2.62GiB (2817927680 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861031.937820    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 2.36GiB (2536134912 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.238297    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 8.00GiB (8589934592 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.238604    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 7.20GiB (7730940928 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.238882    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 6.48GiB (6957846528 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.238991    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 5.83GiB (6262061568 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.239071    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 5.25GiB (5635855360 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.239149    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 4.72GiB (5072269824 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.239226    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 4.25GiB (4565042688 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.239305    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 3.83GiB (4108538368 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.239380    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 3.44GiB (3697684480 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.239456    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 3.10GiB (3327916032 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.239531    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 2.79GiB (2995124224 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.239606    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 2.51GiB (2695611648 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+W0000 00:00:1797861032.239614    1965 bfc_allocator.cc:470] Garbage collection: deallocate free memory regions (i.e., allocations) so that we can re-allocate a larger region to avoid OOM due to memory fragmentation. If you see this message frequently, you are running near the threshold of the available device memory and re-allocation may incur great performance overhead. You may try smaller batch sizes to observe the performance impact. Set TF_ENABLE_GPU_GARBAGE_COLLECTION=false if you'd like to disable this feature.
+E0000 00:00:1797861032.294758    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 8.00GiB (8589934592 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.295027    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 7.20GiB (7730940928 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.295315    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 6.48GiB (6957846528 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.295474    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 5.83GiB (6262061568 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.295633    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 5.25GiB (5635855360 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.295785    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 4.72GiB (5072269824 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.295944    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 4.25GiB (4565042688 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.296103    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 3.83GiB (4108538368 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.296252    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 3.44GiB (3697684480 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.296400    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 3.10GiB (3327916032 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.296562    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 2.79GiB (2995124224 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.296710    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 2.51GiB (2695611648 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+W0000 00:00:1797861032.296721    1965 bfc_allocator.cc:371] Allocator (GPU_0_bfc) ran out of memory trying to allocate 2.28GiB from the lower end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+E0000 00:00:1797861032.303635    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 8.00GiB (8589934592 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.303812    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 7.20GiB (7730940928 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.303977    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 6.48GiB (6957846528 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.304137    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 5.83GiB (6262061568 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.304290    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 5.25GiB (5635855360 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.304442    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 4.72GiB (5072269824 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.304595    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 4.25GiB (4565042688 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.304755    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 3.83GiB (4108538368 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.304913    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 3.44GiB (3697684480 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.305068    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 3.10GiB (3327916032 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.305217    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 2.79GiB (2995124224 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.305364    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 2.51GiB (2695611648 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+E0000 00:00:1797861032.305510    1965 cuda_executor.cc:1365] [0] Failed to allocate device memory of 2.26GiB (2426050304 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:45
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:230
+external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:487
+
+writer_tutorial_seed5 epoch 1: loss 14.146, validation CER 88.33%, WER 93.92%, best CER 88.33% (epoch 1), 225 s
+writer_tutorial_seed5 epoch 2: loss 11.075, validation CER 69.23%, WER 78.69%, best CER 69.23% (epoch 2), 208 s
+writer_tutorial_seed5 epoch 3: loss 9.430, validation CER 56.12%, WER 73.60%, best CER 56.12% (epoch 3), 209 s
+writer_tutorial_seed5 epoch 4: loss 8.222, validation CER 48.59%, WER 67.51%, best CER 48.59% (epoch 4), 211 s
+writer_tutorial_seed5 epoch 5: loss 7.274, validation CER 40.16%, WER 63.08%, best CER 40.16% (epoch 5), 211 s
+writer_tutorial_seed5 epoch 6: loss 6.432, validation CER 32.38%, WER 56.86%, best CER 32.38% (epoch 6), 211 s
+writer_tutorial_seed5 epoch 7: loss 5.805, validation CER 29.36%, WER 54.66%, best CER 29.36% (epoch 7), 209 s
+writer_tutorial_seed5 epoch 8: loss 5.336, validation CER 54.89%, WER 82.09%, best CER 29.36% (epoch 7), 209 s
+writer_tutorial_seed5 epoch 9: loss 4.972, validation CER 24.42%, WER 48.73%, best CER 24.42% (epoch 9), 209 s
+writer_tutorial_seed5 epoch 10: loss 4.671, validation CER 23.22%, WER 46.86%, best CER 23.22% (epoch 10), 209 s
+writer_tutorial_seed5 epoch 11: loss 4.444, validation CER 23.42%, WER 47.59%, best CER 23.22% (epoch 10), 211 s
+writer_tutorial_seed5 epoch 12: loss 4.216, validation CER 20.65%, WER 43.73%, best CER 20.65% (epoch 12), 208 s
+writer_tutorial_seed5 epoch 13: loss 4.132, validation CER 20.36%, WER 43.35%, best CER 20.36% (epoch 13), 208 s
+writer_tutorial_seed5 epoch 14: loss 3.936, validation CER 60.80%, WER 85.91%, best CER 20.36% (epoch 13), 210 s
+writer_tutorial_seed5 epoch 15: loss 3.758, validation CER 18.27%, WER 40.31%, best CER 18.27% (epoch 15), 209 s
+writer_tutorial_seed5 epoch 16: loss 3.648, validation CER 18.52%, WER 40.53%, best CER 18.27% (epoch 15), 209 s
+writer_tutorial_seed5 epoch 17: loss 3.491, validation CER 24.09%, WER 48.63%, best CER 18.27% (epoch 15), 211 s
+writer_tutorial_seed5 epoch 18: loss 3.397, validation CER 17.41%, WER 39.05%, best CER 17.41% (epoch 18), 209 s
+writer_tutorial_seed5 epoch 19: loss 3.315, validation CER 15.76%, WER 35.81%, best CER 15.76% (epoch 19), 212 s
+writer_tutorial_seed5 epoch 20: loss 3.222, validation CER 17.98%, WER 39.36%, best CER 15.76% (epoch 19), 210 s
+writer_tutorial_seed5 epoch 21: loss 3.131, validation CER 16.10%, WER 36.66%, best CER 15.76% (epoch 19), 207 s
+writer_tutorial_seed5 epoch 22: loss 3.073, validation CER 25.98%, WER 52.10%, best CER 15.76% (epoch 19), 211 s
+writer_tutorial_seed5 epoch 23: loss 3.001, validation CER 16.32%, WER 37.37%, best CER 15.76% (epoch 19), 209 s
+writer_tutorial_seed5 epoch 24: loss 2.936, validation CER 14.80%, WER 34.24%, best CER 14.80% (epoch 24), 209 s
+writer_tutorial_seed5 epoch 25: loss 2.873, validation CER 15.22%, WER 35.00%, best CER 14.80% (epoch 24), 212 s
+writer_tutorial_seed5 epoch 26: loss 2.834, validation CER 14.64%, WER 33.79%, best CER 14.64% (epoch 26), 209 s
+writer_tutorial_seed5 epoch 27: loss 2.788, validation CER 31.79%, WER 59.83%, best CER 14.64% (epoch 26), 211 s
+writer_tutorial_seed5 epoch 28: loss 2.731, validation CER 13.58%, WER 32.08%, best CER 13.58% (epoch 28), 211 s
+writer_tutorial_seed5 epoch 29: loss 2.670, validation CER 14.13%, WER 32.87%, best CER 13.58% (epoch 28), 211 s
+writer_tutorial_seed5 epoch 30: loss 2.655, validation CER 52.04%, WER 79.52%, best CER 13.58% (epoch 28), 210 s
+writer_tutorial_seed5 epoch 31: loss 2.596, validation CER 13.73%, WER 32.45%, best CER 13.58% (epoch 28), 211 s
+writer_tutorial_seed5 epoch 32: loss 2.569, validation CER 14.31%, WER 33.47%, best CER 13.58% (epoch 28), 211 s
+writer_tutorial_seed5 epoch 33: loss 2.545, validation CER 64.94%, WER 86.83%, best CER 13.58% (epoch 28), 211 s
+writer_tutorial_seed5 epoch 34: loss 2.517, validation CER 13.18%, WER 31.16%, best CER 13.18% (epoch 34), 209 s
+writer_tutorial_seed5 epoch 35: loss 2.489, validation CER 12.92%, WER 31.02%, best CER 12.92% (epoch 35), 211 s
+writer_tutorial_seed5 epoch 36: loss 2.456, validation CER 12.53%, WER 30.36%, best CER 12.53% (epoch 36), 209 s
+writer_tutorial_seed5 epoch 37: loss 2.407, validation CER 12.88%, WER 30.61%, best CER 12.53% (epoch 36), 212 s
+writer_tutorial_seed5 epoch 38: loss 2.384, validation CER 12.51%, WER 30.47%, best CER 12.51% (epoch 38), 211 s
+writer_tutorial_seed5 epoch 39: loss 2.355, validation CER 12.56%, WER 30.07%, best CER 12.51% (epoch 38), 210 s
+writer_tutorial_seed5 epoch 40: loss 2.333, validation CER 13.56%, WER 31.99%, best CER 12.51% (epoch 38), 210 s
+writer_tutorial_seed5 epoch 41: loss 2.297, validation CER 13.24%, WER 31.32%, best CER 12.51% (epoch 38), 211 s
+writer_tutorial_seed5 epoch 42: loss 2.303, validation CER 12.41%, WER 29.91%, best CER 12.41% (epoch 42), 211 s
+writer_tutorial_seed5 epoch 43: loss 2.270, validation CER 13.38%, WER 32.27%, best CER 12.41% (epoch 42), 212 s
+writer_tutorial_seed5 epoch 44: loss 2.240, validation CER 13.90%, WER 32.83%, best CER 12.41% (epoch 42), 212 s
+writer_tutorial_seed5 epoch 45: loss 2.235, validation CER 12.19%, WER 29.52%, best CER 12.19% (epoch 45), 213 s
+writer_tutorial_seed5 epoch 46: loss 2.203, validation CER 13.03%, WER 31.41%, best CER 12.19% (epoch 45), 214 s
+writer_tutorial_seed5 epoch 47: loss 2.166, validation CER 12.31%, WER 29.86%, best CER 12.19% (epoch 45), 210 s
+writer_tutorial_seed5 epoch 48: loss 2.165, validation CER 13.69%, WER 32.10%, best CER 12.19% (epoch 45), 211 s
+writer_tutorial_seed5 epoch 49: loss 2.133, validation CER 12.26%, WER 29.64%, best CER 12.19% (epoch 45), 208 s
+writer_tutorial_seed5 epoch 50: loss 2.126, validation CER 12.37%, WER 30.05%, best CER 12.19% (epoch 45), 209 s
+writer_tutorial_seed5 epoch 51: loss 2.119, validation CER 11.78%, WER 28.89%, best CER 11.78% (epoch 51), 210 s
+writer_tutorial_seed5 epoch 52: loss 2.091, validation CER 11.64%, WER 28.52%, best CER 11.64% (epoch 52), 212 s
+writer_tutorial_seed5 epoch 53: loss 2.080, validation CER 11.50%, WER 28.19%, best CER 11.50% (epoch 53), 211 s
+writer_tutorial_seed5 epoch 54: loss 2.086, validation CER 11.82%, WER 28.46%, best CER 11.50% (epoch 53), 210 s
+writer_tutorial_seed5 epoch 55: loss 2.037, validation CER 11.73%, WER 28.73%, best CER 11.50% (epoch 53), 211 s
+writer_tutorial_seed5 epoch 56: loss 2.020, validation CER 11.87%, WER 28.91%, best CER 11.50% (epoch 53), 211 s
+writer_tutorial_seed5 epoch 57: loss 2.024, validation CER 12.48%, WER 29.77%, best CER 11.50% (epoch 53), 212 s
+writer_tutorial_seed5 epoch 58: loss 1.992, validation CER 11.58%, WER 28.34%, best CER 11.50% (epoch 53), 211 s
+writer_tutorial_seed5 epoch 59: loss 1.978, validation CER 11.66%, WER 28.20%, best CER 11.50% (epoch 53), 210 s
+writer_tutorial_seed5 epoch 60: loss 1.976, validation CER 11.41%, WER 28.08%, best CER 11.41% (epoch 60), 213 s
+writer_tutorial_seed5 epoch 61: loss 1.944, validation CER 11.48%, WER 28.35%, best CER 11.41% (epoch 60), 213 s
+writer_tutorial_seed5 epoch 62: loss 1.946, validation CER 11.85%, WER 28.83%, best CER 11.41% (epoch 60), 213 s
+writer_tutorial_seed5 epoch 63: loss 1.928, validation CER 11.50%, WER 28.15%, best CER 11.41% (epoch 60), 211 s
+writer_tutorial_seed5 epoch 64: loss 1.932, validation CER 11.25%, WER 27.56%, best CER 11.25% (epoch 64), 211 s
+writer_tutorial_seed5 epoch 65: loss 1.914, validation CER 11.54%, WER 28.22%, best CER 11.25% (epoch 64), 212 s
+writer_tutorial_seed5 epoch 66: loss 1.892, validation CER 12.46%, WER 30.00%, best CER 11.25% (epoch 64), 212 s
+writer_tutorial_seed5 epoch 67: loss 1.890, validation CER 11.81%, WER 29.06%, best CER 11.25% (epoch 64), 211 s
+writer_tutorial_seed5 epoch 68: loss 1.885, validation CER 11.09%, WER 27.23%, best CER 11.09% (epoch 68), 213 s
+writer_tutorial_seed5 epoch 69: loss 1.861, validation CER 11.68%, WER 28.24%, best CER 11.09% (epoch 68), 208 s
+writer_tutorial_seed5 epoch 70: loss 1.856, validation CER 10.71%, WER 26.32%, best CER 10.71% (epoch 70), 212 s
+writer_tutorial_seed5 epoch 71: loss 1.871, validation CER 11.31%, WER 27.61%, best CER 10.71% (epoch 70), 210 s
+writer_tutorial_seed5 epoch 72: loss 1.824, validation CER 11.11%, WER 27.72%, best CER 10.71% (epoch 70), 211 s
+writer_tutorial_seed5 epoch 73: loss 1.816, validation CER 10.97%, WER 27.41%, best CER 10.71% (epoch 70), 212 s
+writer_tutorial_seed5 epoch 74: loss 1.821, validation CER 11.28%, WER 27.74%, best CER 10.71% (epoch 70), 212 s
+writer_tutorial_seed5 epoch 75: loss 1.801, validation CER 10.77%, WER 26.89%, best CER 10.71% (epoch 70), 210 s
+writer_tutorial_seed5 epoch 76: loss 1.799, validation CER 10.68%, WER 26.43%, best CER 10.68% (epoch 76), 212 s
+writer_tutorial_seed5 epoch 77: loss 1.796, validation CER 11.39%, WER 27.46%, best CER 10.68% (epoch 76), 212 s
+writer_tutorial_seed5 epoch 78: loss 1.757, validation CER 13.08%, WER 31.44%, best CER 10.68% (epoch 76), 210 s
+writer_tutorial_seed5 epoch 79: loss 1.775, validation CER 11.29%, WER 27.39%, best CER 10.68% (epoch 76), 212 s
+writer_tutorial_seed5 epoch 80: loss 1.768, validation CER 11.19%, WER 27.46%, best CER 10.68% (epoch 76), 211 s
+writer_tutorial_seed5 epoch 81: loss 1.765, validation CER 12.64%, WER 30.02%, best CER 10.68% (epoch 76), 212 s
+writer_tutorial_seed5 epoch 82: loss 1.734, validation CER 11.18%, WER 27.05%, best CER 10.68% (epoch 76), 210 s
+writer_tutorial_seed5 epoch 83: loss 1.736, validation CER 10.84%, WER 26.78%, best CER 10.68% (epoch 76), 209 s
+writer_tutorial_seed5 epoch 84: loss 1.729, validation CER 10.64%, WER 26.47%, best CER 10.64% (epoch 84), 211 s
+writer_tutorial_seed5 epoch 85: loss 1.715, validation CER 11.29%, WER 27.34%, best CER 10.64% (epoch 84), 208 s
+writer_tutorial_seed5 epoch 86: loss 1.704, validation CER 10.90%, WER 26.88%, best CER 10.64% (epoch 84), 208 s
+writer_tutorial_seed5 epoch 87: loss 1.693, validation CER 10.60%, WER 26.10%, best CER 10.60% (epoch 87), 211 s
+writer_tutorial_seed5 epoch 88: loss 1.696, validation CER 10.77%, WER 26.69%, best CER 10.60% (epoch 87), 211 s
+writer_tutorial_seed5 epoch 89: loss 1.674, validation CER 10.74%, WER 26.45%, best CER 10.60% (epoch 87), 210 s
+writer_tutorial_seed5 epoch 90: loss 1.677, validation CER 10.92%, WER 26.46%, best CER 10.60% (epoch 87), 205 s
+writer_tutorial_seed5 epoch 91: loss 1.666, validation CER 10.93%, WER 26.98%, best CER 10.60% (epoch 87), 211 s
+writer_tutorial_seed5 epoch 92: loss 1.664, validation CER 10.52%, WER 26.18%, best CER 10.52% (epoch 92), 209 s
+writer_tutorial_seed5 epoch 93: loss 1.642, validation CER 17.63%, WER 38.94%, best CER 10.52% (epoch 92), 209 s
+writer_tutorial_seed5 epoch 94: loss 1.633, validation CER 10.38%, WER 25.95%, best CER 10.38% (epoch 94), 210 s
+writer_tutorial_seed5 epoch 95: loss 1.649, validation CER 10.71%, WER 26.69%, best CER 10.38% (epoch 94), 212 s
+writer_tutorial_seed5 epoch 96: loss 1.633, validation CER 10.70%, WER 26.64%, best CER 10.38% (epoch 94), 211 s
+writer_tutorial_seed5 epoch 97: loss 1.633, validation CER 10.96%, WER 26.69%, best CER 10.38% (epoch 94), 209 s
+writer_tutorial_seed5 epoch 98: loss 1.626, validation CER 10.80%, WER 26.78%, best CER 10.38% (epoch 94), 212 s
+writer_tutorial_seed5 epoch 99: loss 1.622, validation CER 11.30%, WER 27.59%, best CER 10.38% (epoch 94), 212 s
+writer_tutorial_seed5 epoch 100: loss 1.616, validation CER 10.79%, WER 26.69%, best CER 10.38% (epoch 94), 212 s
+writer_tutorial_seed5 epoch 101: loss 1.603, validation CER 10.63%, WER 26.43%, best CER 10.38% (epoch 94), 212 s
+writer_tutorial_seed5 epoch 102: loss 1.596, validation CER 10.24%, WER 25.30%, best CER 10.24% (epoch 102), 211 s
+writer_tutorial_seed5 epoch 103: loss 1.592, validation CER 11.10%, WER 26.82%, best CER 10.24% (epoch 102), 210 s
+writer_tutorial_seed5 epoch 104: loss 1.589, validation CER 10.16%, WER 25.60%, best CER 10.16% (epoch 104), 210 s
+writer_tutorial_seed5 epoch 105: loss 1.581, validation CER 12.01%, WER 29.17%, best CER 10.16% (epoch 104), 213 s
+writer_tutorial_seed5 epoch 106: loss 1.577, validation CER 10.47%, WER 25.77%, best CER 10.16% (epoch 104), 215 s
+writer_tutorial_seed5 epoch 107: loss 1.558, validation CER 10.33%, WER 25.45%, best CER 10.16% (epoch 104), 216 s
+writer_tutorial_seed5 epoch 108: loss 1.567, validation CER 10.35%, WER 25.41%, best CER 10.16% (epoch 104), 214 s
+writer_tutorial_seed5 epoch 109: loss 1.555, validation CER 10.33%, WER 25.67%, best CER 10.16% (epoch 104), 214 s
+writer_tutorial_seed5 epoch 110: loss 1.562, validation CER 10.29%, WER 25.53%, best CER 10.16% (epoch 104), 212 s
+writer_tutorial_seed5 epoch 111: loss 1.524, validation CER 10.43%, WER 25.72%, best CER 10.16% (epoch 104), 211 s
+writer_tutorial_seed5 epoch 112: loss 1.543, validation CER 10.36%, WER 25.54%, best CER 10.16% (epoch 104), 213 s
+writer_tutorial_seed5 epoch 113: loss 1.526, validation CER 10.56%, WER 26.15%, best CER 10.16% (epoch 104), 213 s
+writer_tutorial_seed5 epoch 114: loss 1.535, validation CER 10.22%, WER 25.55%, best CER 10.16% (epoch 104), 213 s
+writer_tutorial_seed5 epoch 115: loss 1.505, validation CER 10.14%, WER 25.11%, best CER 10.14% (epoch 115), 214 s
+writer_tutorial_seed5 epoch 116: loss 1.487, validation CER 10.77%, WER 26.37%, best CER 10.14% (epoch 115), 211 s
+writer_tutorial_seed5 epoch 117: loss 1.468, validation CER 10.07%, WER 25.14%, best CER 10.07% (epoch 117), 214 s
+writer_tutorial_seed5 epoch 118: loss 1.453, validation CER 10.61%, WER 26.06%, best CER 10.07% (epoch 117), 212 s
+writer_tutorial_seed5 epoch 119: loss 1.459, validation CER 10.09%, WER 25.16%, best CER 10.07% (epoch 117), 213 s
+writer_tutorial_seed5 epoch 120: loss 1.446, validation CER 10.24%, WER 25.28%, best CER 10.07% (epoch 117), 213 s
+writer_tutorial_seed5 epoch 121: loss 1.451, validation CER 10.41%, WER 25.73%, best CER 10.07% (epoch 117), 215 s
+writer_tutorial_seed5 epoch 122: loss 1.429, validation CER 9.98%, WER 24.76%, best CER 9.98% (epoch 122), 213 s
+writer_tutorial_seed5 epoch 123: loss 1.433, validation CER 11.28%, WER 27.63%, best CER 9.98% (epoch 122), 212 s
+writer_tutorial_seed5 epoch 124: loss 1.435, validation CER 10.27%, WER 25.41%, best CER 9.98% (epoch 122), 214 s
+writer_tutorial_seed5 epoch 125: loss 1.429, validation CER 10.27%, WER 25.15%, best CER 9.98% (epoch 122), 213 s
+writer_tutorial_seed5 epoch 126: loss 1.425, validation CER 10.23%, WER 25.31%, best CER 9.98% (epoch 122), 213 s
+writer_tutorial_seed5 epoch 127: loss 1.426, validation CER 10.42%, WER 25.56%, best CER 9.98% (epoch 122), 211 s
+writer_tutorial_seed5 epoch 128: loss 1.422, validation CER 10.07%, WER 25.26%, best CER 9.98% (epoch 122), 212 s
+writer_tutorial_seed5 epoch 129: loss 1.402, validation CER 10.37%, WER 25.23%, best CER 9.98% (epoch 122), 212 s
+writer_tutorial_seed5 epoch 130: loss 1.412, validation CER 9.98%, WER 24.74%, best CER 9.98% (epoch 122), 214 s
+writer_tutorial_seed5 epoch 131: loss 1.405, validation CER 10.31%, WER 25.35%, best CER 9.98% (epoch 122), 214 s
+writer_tutorial_seed5 epoch 132: loss 1.403, validation CER 10.00%, WER 24.80%, best CER 9.98% (epoch 122), 210 s
+writer_tutorial_seed5 epoch 133: loss 1.374, validation CER 9.91%, WER 24.86%, best CER 9.91% (epoch 133), 213 s
+writer_tutorial_seed5 epoch 134: loss 1.356, validation CER 9.68%, WER 24.26%, best CER 9.68% (epoch 134), 214 s
+writer_tutorial_seed5 epoch 135: loss 1.336, validation CER 15.75%, WER 35.33%, best CER 9.68% (epoch 134), 213 s
+writer_tutorial_seed5 epoch 136: loss 1.336, validation CER 10.21%, WER 25.17%, best CER 9.68% (epoch 134), 213 s
+writer_tutorial_seed5 epoch 137: loss 1.340, validation CER 9.90%, WER 24.81%, best CER 9.68% (epoch 134), 213 s
+writer_tutorial_seed5 epoch 138: loss 1.331, validation CER 10.02%, WER 24.83%, best CER 9.68% (epoch 134), 212 s
+writer_tutorial_seed5 epoch 139: loss 1.340, validation CER 9.78%, WER 24.49%, best CER 9.68% (epoch 134), 217 s
+writer_tutorial_seed5 epoch 140: loss 1.336, validation CER 9.84%, WER 24.29%, best CER 9.68% (epoch 134), 214 s
+writer_tutorial_seed5 epoch 141: loss 1.344, validation CER 12.03%, WER 28.43%, best CER 9.68% (epoch 134), 214 s
+writer_tutorial_seed5 epoch 142: loss 1.320, validation CER 9.88%, WER 24.74%, best CER 9.68% (epoch 134), 215 s
+writer_tutorial_seed5 epoch 143: loss 1.308, validation CER 9.83%, WER 24.69%, best CER 9.68% (epoch 134), 216 s
+writer_tutorial_seed5 epoch 144: loss 1.318, validation CER 9.69%, WER 24.67%, best CER 9.68% (epoch 134), 214 s
+writer_tutorial_seed5 epoch 145: loss 1.302, validation CER 10.21%, WER 25.33%, best CER 9.68% (epoch 134), 216 s
+writer_tutorial_seed5 epoch 146: loss 1.275, validation CER 9.65%, WER 23.94%, best CER 9.65% (epoch 146), 215 s
+writer_tutorial_seed5 epoch 147: loss 1.275, validation CER 9.71%, WER 24.19%, best CER 9.65% (epoch 146), 213 s
+writer_tutorial_seed5 epoch 148: loss 1.276, validation CER 10.58%, WER 25.85%, best CER 9.65% (epoch 146), 213 s
+writer_tutorial_seed5 epoch 149: loss 1.264, validation CER 9.85%, WER 24.39%, best CER 9.65% (epoch 146), 212 s
+writer_tutorial_seed5 epoch 150: loss 1.254, validation CER 9.87%, WER 24.50%, best CER 9.65% (epoch 146), 214 s
+writer_tutorial_seed5 epoch 151: loss 1.254, validation CER 9.58%, WER 23.86%, best CER 9.58% (epoch 151), 215 s
+writer_tutorial_seed5 epoch 152: loss 1.249, validation CER 9.90%, WER 24.76%, best CER 9.58% (epoch 151), 212 s
+writer_tutorial_seed5 epoch 153: loss 1.248, validation CER 9.81%, WER 24.74%, best CER 9.58% (epoch 151), 213 s
+writer_tutorial_seed5 epoch 154: loss 1.237, validation CER 9.63%, WER 24.05%, best CER 9.58% (epoch 151), 212 s
+writer_tutorial_seed5 epoch 155: loss 1.249, validation CER 9.58%, WER 24.10%, best CER 9.58% (epoch 151), 212 s
+writer_tutorial_seed5 epoch 156: loss 1.245, validation CER 10.36%, WER 25.37%, best CER 9.58% (epoch 151), 215 s
+writer_tutorial_seed5 epoch 157: loss 1.239, validation CER 10.03%, WER 24.78%, best CER 9.58% (epoch 151), 209 s
+writer_tutorial_seed5 epoch 158: loss 1.241, validation CER 9.82%, WER 24.47%, best CER 9.58% (epoch 151), 213 s
+writer_tutorial_seed5 epoch 159: loss 1.240, validation CER 9.85%, WER 24.59%, best CER 9.58% (epoch 151), 211 s
+writer_tutorial_seed5 epoch 160: loss 1.215, validation CER 9.48%, WER 23.79%, best CER 9.48% (epoch 160), 212 s
+writer_tutorial_seed5 epoch 161: loss 1.233, validation CER 9.65%, WER 24.23%, best CER 9.48% (epoch 160), 214 s
+writer_tutorial_seed5 epoch 162: loss 1.221, validation CER 9.85%, WER 24.65%, best CER 9.48% (epoch 160), 214 s
+writer_tutorial_seed5 epoch 163: loss 1.217, validation CER 9.58%, WER 23.85%, best CER 9.48% (epoch 160), 213 s
+writer_tutorial_seed5 epoch 164: loss 1.220, validation CER 9.69%, WER 23.99%, best CER 9.48% (epoch 160), 212 s
+writer_tutorial_seed5 epoch 165: loss 1.219, validation CER 9.50%, WER 24.03%, best CER 9.48% (epoch 160), 212 s
+writer_tutorial_seed5 epoch 166: loss 1.214, validation CER 10.19%, WER 24.99%, best CER 9.48% (epoch 160), 213 s
+writer_tutorial_seed5 epoch 167: loss 1.212, validation CER 10.64%, WER 25.89%, best CER 9.48% (epoch 160), 210 s
+writer_tutorial_seed5 epoch 168: loss 1.210, validation CER 9.91%, WER 24.34%, best CER 9.48% (epoch 160), 213 s
+writer_tutorial_seed5 epoch 169: loss 1.210, validation CER 9.82%, WER 24.50%, best CER 9.48% (epoch 160), 211 s
+writer_tutorial_seed5 epoch 170: loss 1.198, validation CER 10.91%, WER 26.43%, best CER 9.48% (epoch 160), 212 s
+writer_tutorial_seed5 epoch 171: loss 1.190, validation CER 9.54%, WER 23.79%, best CER 9.48% (epoch 160), 214 s
+writer_tutorial_seed5 epoch 172: loss 1.188, validation CER 9.49%, WER 23.54%, best CER 9.48% (epoch 160), 214 s
+writer_tutorial_seed5 epoch 173: loss 1.168, validation CER 9.54%, WER 23.95%, best CER 9.48% (epoch 160), 211 s
+writer_tutorial_seed5 epoch 174: loss 1.177, validation CER 9.45%, WER 23.63%, best CER 9.45% (epoch 174), 213 s
+writer_tutorial_seed5 epoch 175: loss 1.163, validation CER 9.76%, WER 24.39%, best CER 9.45% (epoch 174), 211 s
+writer_tutorial_seed5 epoch 176: loss 1.162, validation CER 9.63%, WER 24.08%, best CER 9.45% (epoch 174), 213 s
+writer_tutorial_seed5 epoch 177: loss 1.157, validation CER 9.36%, WER 23.31%, best CER 9.36% (epoch 177), 210 s
+writer_tutorial_seed5 epoch 178: loss 1.152, validation CER 9.48%, WER 23.64%, best CER 9.36% (epoch 177), 213 s
+writer_tutorial_seed5 epoch 179: loss 1.151, validation CER 9.64%, WER 24.01%, best CER 9.36% (epoch 177), 213 s
+writer_tutorial_seed5 epoch 180: loss 1.152, validation CER 9.62%, WER 24.07%, best CER 9.36% (epoch 177), 212 s
+writer_tutorial_seed5 epoch 181: loss 1.146, validation CER 9.62%, WER 23.93%, best CER 9.36% (epoch 177), 213 s
+writer_tutorial_seed5 epoch 182: loss 1.142, validation CER 9.59%, WER 23.99%, best CER 9.36% (epoch 177), 215 s
+writer_tutorial_seed5 epoch 183: loss 1.130, validation CER 9.56%, WER 23.86%, best CER 9.36% (epoch 177), 211 s
+writer_tutorial_seed5 epoch 184: loss 1.140, validation CER 9.97%, WER 24.44%, best CER 9.36% (epoch 177), 214 s
+writer_tutorial_seed5 epoch 185: loss 1.132, validation CER 9.71%, WER 24.16%, best CER 9.36% (epoch 177), 211 s
+writer_tutorial_seed5 epoch 186: loss 1.139, validation CER 9.31%, WER 23.29%, best CER 9.31% (epoch 186), 212 s
+writer_tutorial_seed5 epoch 187: loss 1.127, validation CER 9.50%, WER 23.60%, best CER 9.31% (epoch 186), 212 s
+writer_tutorial_seed5 epoch 188: loss 1.141, validation CER 10.06%, WER 24.45%, best CER 9.31% (epoch 186), 212 s
+writer_tutorial_seed5 epoch 189: loss 1.139, validation CER 9.93%, WER 24.50%, best CER 9.31% (epoch 186), 210 s
+writer_tutorial_seed5 epoch 190: loss 1.130, validation CER 11.80%, WER 27.90%, best CER 9.31% (epoch 186), 211 s
+writer_tutorial_seed5 epoch 191: loss 1.123, validation CER 9.61%, WER 23.85%, best CER 9.31% (epoch 186), 211 s
+writer_tutorial_seed5 epoch 192: loss 1.110, validation CER 9.58%, WER 23.68%, best CER 9.31% (epoch 186), 211 s
+writer_tutorial_seed5 epoch 193: loss 1.105, validation CER 9.56%, WER 24.03%, best CER 9.31% (epoch 186), 210 s
+writer_tutorial_seed5 epoch 194: loss 1.122, validation CER 10.11%, WER 24.93%, best CER 9.31% (epoch 186), 211 s
+writer_tutorial_seed5 epoch 195: loss 1.115, validation CER 9.40%, WER 23.45%, best CER 9.31% (epoch 186), 219 s
+writer_tutorial_seed5 epoch 196: loss 1.100, validation CER 9.62%, WER 23.81%, best CER 9.31% (epoch 186), 227 s
+writer_tutorial_seed5 epoch 197: loss 1.098, validation CER 9.68%, WER 23.94%, best CER 9.31% (epoch 186), 228 s
+writer_tutorial_seed5 epoch 198: loss 1.095, validation CER 9.75%, WER 24.06%, best CER 9.31% (epoch 186), 231 s
+writer_tutorial_seed5 epoch 199: loss 1.092, validation CER 9.41%, WER 23.36%, best CER 9.31% (epoch 186), 231 s
+writer_tutorial_seed5 epoch 200: loss 1.081, validation CER 9.41%, WER 23.61%, best CER 9.31% (epoch 186), 236 s
+writer_tutorial_seed5 epoch 201: loss 1.084, validation CER 9.28%, WER 23.33%, best CER 9.28% (epoch 201), 235 s
+writer_tutorial_seed5 epoch 202: loss 1.077, validation CER 9.84%, WER 24.33%, best CER 9.28% (epoch 201), 224 s
+writer_tutorial_seed5 epoch 203: loss 1.075, validation CER 9.55%, WER 23.72%, best CER 9.28% (epoch 201), 222 s
+writer_tutorial_seed5 epoch 204: loss 1.067, validation CER 9.35%, WER 23.45%, best CER 9.28% (epoch 201), 229 s
+writer_tutorial_seed5 epoch 205: loss 1.077, validation CER 9.26%, WER 23.03%, best CER 9.26% (epoch 205), 228 s
+writer_tutorial_seed5 epoch 206: loss 1.064, validation CER 9.54%, WER 23.65%, best CER 9.26% (epoch 205), 227 s
+writer_tutorial_seed5 epoch 207: loss 1.050, validation CER 9.35%, WER 23.44%, best CER 9.26% (epoch 205), 229 s
+writer_tutorial_seed5 epoch 208: loss 1.076, validation CER 9.57%, WER 23.75%, best CER 9.26% (epoch 205), 226 s
+writer_tutorial_seed5 epoch 209: loss 1.062, validation CER 9.47%, WER 23.72%, best CER 9.26% (epoch 205), 226 s
+writer_tutorial_seed5 epoch 210: loss 1.061, validation CER 9.20%, WER 23.05%, best CER 9.20% (epoch 210), 224 s
+writer_tutorial_seed5 epoch 211: loss 1.078, validation CER 9.12%, WER 22.96%, best CER 9.12% (epoch 211), 229 s
+writer_tutorial_seed5 epoch 212: loss 1.048, validation CER 9.70%, WER 24.18%, best CER 9.12% (epoch 211), 226 s
+writer_tutorial_seed5 epoch 213: loss 1.048, validation CER 9.24%, WER 23.00%, best CER 9.12% (epoch 211), 224 s
+writer_tutorial_seed5 epoch 214: loss 1.069, validation CER 9.42%, WER 23.33%, best CER 9.12% (epoch 211), 229 s
+writer_tutorial_seed5 epoch 215: loss 1.054, validation CER 9.25%, WER 23.17%, best CER 9.12% (epoch 211), 227 s
+writer_tutorial_seed5 epoch 216: loss 1.045, validation CER 17.75%, WER 40.83%, best CER 9.12% (epoch 211), 226 s
+writer_tutorial_seed5 epoch 217: loss 1.062, validation CER 9.52%, WER 23.45%, best CER 9.12% (epoch 211), 227 s
+writer_tutorial_seed5 epoch 218: loss 1.046, validation CER 9.29%, WER 23.08%, best CER 9.12% (epoch 211), 224 s
+writer_tutorial_seed5 epoch 219: loss 1.058, validation CER 9.34%, WER 23.34%, best CER 9.12% (epoch 211), 227 s
+writer_tutorial_seed5 epoch 220: loss 1.042, validation CER 9.29%, WER 23.32%, best CER 9.12% (epoch 211), 224 s
+writer_tutorial_seed5 epoch 221: loss 1.046, validation CER 9.27%, WER 23.01%, best CER 9.12% (epoch 211), 224 s
+writer_tutorial_seed5 epoch 222: loss 1.043, validation CER 9.33%, WER 23.04%, best CER 9.12% (epoch 211), 230 s
+writer_tutorial_seed5 epoch 223: loss 1.027, validation CER 9.23%, WER 23.09%, best CER 9.12% (epoch 211), 225 s
+writer_tutorial_seed5 epoch 224: loss 1.032, validation CER 9.24%, WER 23.06%, best CER 9.12% (epoch 211), 231 s
+writer_tutorial_seed5 epoch 225: loss 1.023, validation CER 9.40%, WER 23.54%, best CER 9.12% (epoch 211), 225 s
+writer_tutorial_seed5 epoch 226: loss 1.015, validation CER 9.22%, WER 23.11%, best CER 9.12% (epoch 211), 224 s
+writer_tutorial_seed5 epoch 227: loss 1.019, validation CER 9.35%, WER 23.36%, best CER 9.12% (epoch 211), 225 s
+writer_tutorial_seed5 epoch 228: loss 1.020, validation CER 9.61%, WER 23.70%, best CER 9.12% (epoch 211), 222 s
+writer_tutorial_seed5 epoch 229: loss 1.001, validation CER 9.35%, WER 23.28%, best CER 9.12% (epoch 211), 225 s
+writer_tutorial_seed5 epoch 230: loss 1.014, validation CER 9.48%, WER 23.50%, best CER 9.12% (epoch 211), 228 s
+writer_tutorial_seed5 epoch 231: loss 1.001, validation CER 9.22%, WER 23.32%, best CER 9.12% (epoch 211), 225 s
+writer_tutorial_seed5: finished, test {'cer': 10.095555427892993, 'wer': 23.951137933541773, 'cer_word_mean': 9.524800905333922}
+
+Mean ± standard deviation over runs
+Split   Model     Evaluated on  Runs  Parameters  CER, %        WER, %        CER as in tutorial (mean per word), %
+writer  column    test          2     549,455     10.92 ± 0.14  26.50 ± 0.34  10.98 ± 0.35                         
+writer  tutorial  test          1     549,455     10.10         23.95         9.52                                 
