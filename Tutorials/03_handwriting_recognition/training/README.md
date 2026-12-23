@@ -10,4 +10,5 @@ software versions of each run; `logs/` the training logs; `test_results_per_run.
 each writer-independent run, also by word length. Word predictions are not included because they contain
 IAM transcriptions; the word identifiers of the subsets are in `../pdf_recognition/results/word_lists/`.
 Seeds 1-3 of every configuration finished on 16-18 December 2026; seeds 4-8 of `tutorial` and `column`,
-trained afterwards to test the word-length effect, finished on 21-22 December 2026.
+trained afterwards to test the word-length effect, finished on 21-22 December 2026; seeds 1-3 of `pad`
+on 23 December 2026.
